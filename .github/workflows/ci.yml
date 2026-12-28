@@ -16,6 +16,24 @@ jobs:
   comprobar:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    services:
+      mariadb:
+        # La misma versión que Hostinger
+        image: mariadb:12.3.4@sha256:b34e1f2b9d369e43e98f3345357ad009bbbe05ccba97c83f1ee616b6f614d021
+        env:
+          MARIADB_RANDOM_ROOT_PASSWORD: "1"
+          MARIADB_DATABASE: agenda_test
+          MARIADB_USER: agenda
+          MARIADB_PASSWORD: agenda
+        ports:
+          - 127.0.0.1:3316:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+    env:
+      TEST_DATABASE_URL: mysql://agenda:agenda@127.0.0.1:3316/agenda_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,4 +46,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      - run: npm run test:db
       - run: npm run build

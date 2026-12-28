@@ -24,3 +24,6 @@ test-results/
 # Sistema
 .DS_Store
 *.log
+
+# MariaDB local
+/.mariadb/

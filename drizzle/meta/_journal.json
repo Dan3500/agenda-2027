@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "mysql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "5",
+      "when": 1798470895369,
+      "tag": "0000_juego_de_caracteres",
+      "breakpoints": true
+    }
+  ]
+}
