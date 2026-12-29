@@ -22,7 +22,7 @@ export default async function HomePage({ searchParams }: Props) {
     hasRecoveryCode(db, userId),
   ]);
   return (
-    <main className="relative min-h-lvh pb-28">
+    <main className="relative min-h-lvh pt-(--safe-top) pb-[calc(7rem+var(--safe-bottom))]">
       {/* La clave reinicia la pantalla al cambiar de semana o de día. */}
       <Today
         key={`${week} ${today}`}

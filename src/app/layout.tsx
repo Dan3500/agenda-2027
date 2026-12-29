@@ -17,12 +17,15 @@ export const metadata: Metadata = {
   title: "Agenda 2027",
   description: "Seguimiento personal de 2027",
   robots: { index: false, follow: false },
+  // Instalada en el iPhone, el fondo llega hasta detrás de la hora.
+  appleWebApp: { title: "Agenda", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   themeColor: "#2450c8",
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
