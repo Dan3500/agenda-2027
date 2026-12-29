@@ -1,6 +1,6 @@
 import type { Pool, RowDataPacket } from "mysql2/promise";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { createSession, deleteSession, findSession } from "@/server/auth/sessions";
+import { createSession, deleteSession, findSession, listSessions } from "@/server/auth/sessions";
 import type { Db } from "@/server/db/client";
 import { users } from "@/server/db/schema";
 import { migratedDatabase } from "./test-db";
@@ -54,12 +54,12 @@ describe("sesiones", () => {
     }
   });
 
-  it("escribe en la base de datos como mucho una vez al día", async () => {
+  it("escribe en la base de datos como mucho una vez por hora", async () => {
     const token = await create();
     const [before] = await rows();
-    await findSession(db, token, after(0.9));
+    await findSession(db, token, after(0.9 / 24));
     expect((await rows())[0]).toEqual(before);
-    await findSession(db, token, after(1));
+    await findSession(db, token, after(1 / 24));
     expect((await rows())[0]).not.toEqual(before);
   });
 
@@ -82,6 +82,16 @@ describe("sesiones", () => {
     await create();
     await create(after(500));
     expect(await rows()).toHaveLength(1);
+  });
+
+  it("enumera los dispositivos del usuario, sin los caducados", async () => {
+    await create();
+    const recent = await create(after(1));
+    const list = await listSessions(db, userId, after(2));
+    expect(list).toHaveLength(2);
+    expect(list[0]?.tokenHash).toBe((await findSession(db, recent, after(1)))?.tokenHash);
+    expect(await listSessions(db, userId, after(400))).toHaveLength(1);
+    expect(await listSessions(db, userId + 1, after(2))).toHaveLength(0);
   });
 
   it("admite un user agent muy largo", async () => {
