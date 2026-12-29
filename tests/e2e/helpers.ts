@@ -1,7 +1,22 @@
-import { expect, type CDPSession, type Page } from "@playwright/test";
+import { expect, test as base, type CDPSession, type Page } from "@playwright/test";
 import { createConnection } from "mysql2/promise";
 import { createEnrollment } from "../../src/server/auth/enrollment";
 import { migratedDatabase } from "../db/test-db";
+
+/** Cualquier test falla si la política de contenido bloquea algo de la propia app. */
+export const test = base.extend<{ cspGuard: void }>({
+  cspGuard: [
+    async ({ page }, use) => {
+      const blocked: string[] = [];
+      page.on("console", (message) => {
+        if (/Content Security Policy/i.test(message.text())) blocked.push(message.text());
+      });
+      await use();
+      expect(blocked).toEqual([]);
+    },
+    { auto: true },
+  ],
+});
 
 /** Vacía la base de datos y devuelve un enlace de alta. */
 export async function newLink() {

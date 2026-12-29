@@ -1,5 +1,5 @@
-import { expect, test } from "@playwright/test";
-import { addAuthenticator, newLink, register } from "./helpers";
+import { expect } from "@playwright/test";
+import { addAuthenticator, newLink, register, test } from "./helpers";
 
 test("registra la passkey y deja el dispositivo conectado", async ({ page, context }) => {
   const link = await newLink();

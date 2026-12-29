@@ -13,7 +13,6 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Publicación automática y base de datos | Hecho |
 | Backup diario cifrado | Hecho |
 | Login con passkey, sesiones, dispositivos y código de recuperación | Hecho |
-| Política de contenido (CSP) | Pendiente |
 | Pantallas Hoy, Semana, Año y Ajustes | Pendiente |
 
 Todavía no se pueden registrar hábitos: lo construido hasta ahora es la base segura sobre la que irán.
@@ -56,6 +55,7 @@ src/
     alta/         Registrar una passkey con un enlace
     recuperar/    Registrar una passkey con el código de recuperación
     api/health/   Indica si la app llega a la base de datos
+  proxy.ts        Política de contenido de cada página
   domain/         Reglas de la agenda, sin web ni base de datos
   server/
     auth/         Passkeys, sesiones y límite de intentos
@@ -93,6 +93,7 @@ No hay contraseñas. Una **passkey** es una pareja de claves: la privada se qued
 | Repiten una entrada capturada | Cada reto sirve una sola vez y caduca a los 5 minutos |
 | Roban una copia de la base de datos | Las sesiones, los enlaces y el código se guardan como hash: no sirven para entrar |
 | Una web maliciosa intenta usar tu sesión | Cookie HttpOnly, Secure y SameSite, y la web no se puede incrustar en otra |
+| Cuelan un script en una página | La política de contenido (CSP) hace que el navegador no lo ejecute |
 | Se olvida proteger una página nueva | Un test revisa todas y hace fallar la CI |
 | Una dependencia tiene un fallo conocido | La CI bloquea los avisos altos y críticos que afecten a producción |
 | Se filtra un secreto | Contraseñas y claves privadas están fuera del repo |
