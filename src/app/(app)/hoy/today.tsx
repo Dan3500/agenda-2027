@@ -53,7 +53,7 @@ export function Today({ today, week, habits, entries: fromServer }: Props) {
       <header className="text-white">
         <div className="mx-auto flex max-w-md flex-col gap-4 px-3.5 pt-6">
           <div className="flex items-baseline justify-between gap-3 px-1.5">
-            <h1 className="text-3xl font-extrabold tracking-tight">
+            <h1 className="text-[34px] leading-tight font-extrabold tracking-tight">
               {day === today ? "Hoy" : capitalize(weekdayName(day))}
             </h1>
             <p role="status" className="text-sm font-semibold">

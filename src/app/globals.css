@@ -15,7 +15,8 @@
   --aurora:
     radial-gradient(70% 34% at 100% 42%, #b0329f, transparent),
     radial-gradient(80% 32% at 0% 68%, #7a3fc4, transparent),
-    radial-gradient(95% 36% at 85% 100%, #d6006c, transparent),
+    radial-gradient(75% 20% at 100% 102%, #c2410c, transparent),
+    radial-gradient(95% 38% at 85% 98%, #d6006c, transparent),
     linear-gradient(170deg, #2450c8, #325fcf 38%, #5b45c4 70%, #8a2bb0);
 }
 @media (prefers-color-scheme: dark) {
@@ -32,7 +33,8 @@
     --aurora:
       radial-gradient(70% 34% at 100% 42%, #6b1a66, transparent),
       radial-gradient(80% 32% at 0% 68%, #41207a, transparent),
-      radial-gradient(95% 36% at 85% 100%, #7d0b48, transparent),
+      radial-gradient(75% 20% at 100% 102%, #7a2c0a, transparent),
+      radial-gradient(95% 38% at 85% 98%, #7d0b48, transparent),
       linear-gradient(170deg, #1a3a9c, #1b2f7d 34%, #1c022b 78%);
   }
 }
@@ -51,9 +53,9 @@
   --color-inset: rgb(28 2 43 / 0.2);
   --color-frost: var(--frost);
   /* Láminas de cristal: el color del área, translúcido. */
-  --background-image-panel-fisico: linear-gradient(135deg, rgb(214 0 108 / 0.66), rgb(163 20 143 / 0.4));
-  --background-image-panel-aprendizaje: linear-gradient(135deg, rgb(36 80 200 / 0.6), rgb(50 95 207 / 0.34));
-  --background-image-panel-proyectos: linear-gradient(135deg, rgb(91 53 184 / 0.62), rgb(127 2 137 / 0.4));
+  --background-image-panel-fisico: linear-gradient(135deg, rgb(214 0 108 / 0.88), rgb(163 20 143 / 0.72));
+  --background-image-panel-aprendizaje: linear-gradient(135deg, rgb(36 80 200 / 0.88), rgb(79 82 198 / 0.72));
+  --background-image-panel-proyectos: linear-gradient(135deg, rgb(91 53 184 / 0.88), rgb(138 43 176 / 0.72));
   --background-image-aurora: var(--aurora);
   --background-image-action: linear-gradient(100deg, #2450c8, #325fcf 55%, #7a3fc4 85%, #b0329f);
 }

@@ -30,7 +30,7 @@ export function Screen({ title, back, bare = false, children }: Props) {
               Volver
             </Link>
           )}
-          <h1 className="mt-2 text-3xl font-extrabold tracking-tight">{title}</h1>
+          <h1 className="mt-2 text-[34px] leading-tight font-extrabold tracking-tight">{title}</h1>
         </div>
       </header>
       <div className="mx-auto max-w-md px-3.5">
