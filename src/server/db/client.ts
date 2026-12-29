@@ -18,9 +18,13 @@ export function getPool(): Pool {
   return globalForDb.agendaPool;
 }
 
-export type Db = MySql2Database;
+/** También sirve una transacción, que ofrece las mismas consultas. */
+export type Db = Pick<
+  MySql2Database,
+  "select" | "insert" | "update" | "delete" | "transaction"
+>;
 
 /** MariaDB: usar select/insert/update, no `db.query` (genera SQL solo de MySQL). */
-export function getDb(): Db {
+export function getDb(): MySql2Database {
   return drizzle({ client: getPool() });
 }

@@ -15,6 +15,13 @@
       "when": 1798554219078,
       "tag": "0001_acceso",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1798555545863,
+      "tag": "0002_enlaces_alta",
+      "breakpoints": true
     }
   ]
 }

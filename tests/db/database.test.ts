@@ -3,7 +3,7 @@ import { migrate } from "drizzle-orm/mysql2/migrator";
 import { createPool, type Pool, type RowDataPacket } from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { isDatabaseUp } from "@/server/db/health";
-import { dbName, emptyDatabase } from "./test-db";
+import { emptyDatabase } from "./test-db";
 
 
 let pool: Pool;
@@ -37,8 +37,7 @@ describe("base de datos", () => {
 
   it("queda en utf8mb4 tras migrar", async () => {
     const [rows] = await pool.query<RowDataPacket[]>(
-      "SELECT DEFAULT_CHARACTER_SET_NAME AS charset FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = ?",
-      [dbName],
+      "SELECT DEFAULT_CHARACTER_SET_NAME AS charset FROM information_schema.SCHEMATA WHERE SCHEMA_NAME = DATABASE()",
     );
     expect(rows[0]?.charset).toBe("utf8mb4");
   });
