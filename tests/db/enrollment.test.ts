@@ -48,12 +48,12 @@ describe("enlace de alta", () => {
 
   it("sin enlace válido no se generan opciones de registro", async () => {
     await createEnrollment(db, { name: "Daniel", now: NOW });
-    expect(await startPasskeyRegistration(db, rp, "x".repeat(43), NOW)).toBeNull();
+    expect(await startPasskeyRegistration(db, rp, { kind: "link", token: "x".repeat(43) }, NOW)).toBeNull();
   });
 
   it("exige verificar a la persona (Face ID, huella o PIN)", async () => {
     const { token } = await createEnrollment(db, { name: "Daniel", now: NOW });
-    const options = await startPasskeyRegistration(db, rp, token, NOW);
+    const options = await startPasskeyRegistration(db, rp, { kind: "link", token }, NOW);
     expect(options?.authenticatorSelection).toMatchObject({
       residentKey: "required",
       userVerification: "required",

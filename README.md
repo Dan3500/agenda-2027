@@ -12,8 +12,8 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 |---|---|
 | Publicación automática y base de datos | Hecho |
 | Backup diario cifrado | Hecho |
-| Login con passkey, sesiones y dispositivos | Hecho |
-| Código de recuperación y política de contenido (CSP) | Pendiente |
+| Login con passkey, sesiones, dispositivos y código de recuperación | Hecho |
+| Política de contenido (CSP) | Pendiente |
 | Pantallas Hoy, Semana, Año y Ajustes | Pendiente |
 
 Todavía no se pueden registrar hábitos: lo construido hasta ahora es la base segura sobre la que irán.
@@ -51,9 +51,10 @@ Las versiones exactas están en [package.json](package.json).
 ```text
 src/
   app/            Páginas. Cada carpeta es una dirección de la web
-    (app)/        Zona privada: portada y dispositivos
+    (app)/        Zona privada: portada, dispositivos y código
     entrar/       Login
     alta/         Registrar una passkey con un enlace
+    recuperar/    Registrar una passkey con el código de recuperación
     api/health/   Indica si la app llega a la base de datos
   domain/         Reglas de la agenda, sin web ni base de datos
   server/
@@ -82,6 +83,7 @@ No hay contraseñas. Una **passkey** es una pareja de claves: la privada se qued
 - **Entrar:** la web envía un reto distinto cada vez, el dispositivo lo firma y la web comprueba la firma.
 - **Seguir conectado:** la sesión dura 400 días y se alarga cada vez que guardas algo.
 - **Cerrar sesión:** se borra en el servidor, así que una copia de la cookie deja de servir. En `/dispositivos` se puede cerrar la de cualquier otro.
+- **Recuperar el acceso:** en `/codigo` se crea un código de un solo uso, para lo que se pide otra vez la passkey. En `/recuperar` sirve para registrar una passkey nueva, y se cierran las demás sesiones.
 
 ## Seguridad
 
@@ -89,7 +91,7 @@ No hay contraseñas. Una **passkey** es una pareja de claves: la privada se qued
 |---|---|
 | Alguien intenta entrar | Passkey obligatoria y 10 intentos cada 15 minutos por conexión |
 | Repiten una entrada capturada | Cada reto sirve una sola vez y caduca a los 5 minutos |
-| Roban una copia de la base de datos | Las sesiones y los enlaces se guardan como hash: no sirven para entrar |
+| Roban una copia de la base de datos | Las sesiones, los enlaces y el código se guardan como hash: no sirven para entrar |
 | Una web maliciosa intenta usar tu sesión | Cookie HttpOnly, Secure y SameSite, y la web no se puede incrustar en otra |
 | Se olvida proteger una página nueva | Un test revisa todas y hace fallar la CI |
 | Una dependencia tiene un fallo conocido | La CI bloquea los avisos altos y críticos que afecten a producción |
@@ -185,5 +187,5 @@ Si el build falla en Hostinger, la versión anterior sigue funcionando.
 | La web no carga | Mirar **Despliegues** y **Runtime Logs** en hPanel, y [`/api/health`](https://agenda.danielsoltero.com/api/health) |
 | Una versión nueva falla | Volver a la anterior desde **Despliegues** en hPanel |
 | Has perdido un dispositivo | Cerrar su sesión en `/dispositivos` |
-| Has perdido las passkeys | Crear otra con `npm run enlace:produccion` |
+| Has perdido las passkeys | Usar el código en `/recuperar`, o crear un enlace con `npm run enlace:produccion` |
 | Correo de que falta una copia | Mirar `~/agenda-backup/backup.log` en Hostinger |

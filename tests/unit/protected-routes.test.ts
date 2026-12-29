@@ -7,6 +7,7 @@ const PUBLIC = [
   "src/app/alta/actions.ts",
   "src/app/entrar/page.tsx",
   "src/app/entrar/actions.ts",
+  "src/app/recuperar/page.tsx",
   "src/app/api/health/route.ts",
 ];
 const read = (file: string) => readFileSync(file, "utf8");

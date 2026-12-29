@@ -20,13 +20,12 @@ export async function startPasskeyLogin(db: Db, rp: RelyingParty, now: Date) {
   return options;
 }
 
-/** Devuelve el token de la cookie, o null si la passkey no vale. */
-export async function finishPasskeyLogin(
+/** Comprueba la firma y gasta el reto. Devuelve el usuario, o null si la passkey no vale. */
+export async function verifyPasskey(
   db: Db,
   rp: RelyingParty,
-  input: { response: AuthenticationResponseJSON; userAgent: string | null; now: Date },
-): Promise<string | null> {
-  const { response, userAgent, now } = input;
+  { response, now }: { response: AuthenticationResponseJSON; now: Date },
+): Promise<number | null> {
   const [passkey] = await db
     .select({
       credentialId: passkeys.credentialId,
@@ -60,5 +59,16 @@ export async function finishPasskeyLogin(
     .update(passkeys)
     .set({ counter: authenticationInfo.newCounter, lastUsedAt: now })
     .where(eq(passkeys.credentialId, passkey.credentialId));
-  return createSession(db, { userId: passkey.userId, userAgent, now });
+  return passkey.userId;
+}
+
+/** Devuelve el token de la cookie, o null si la passkey no vale. */
+export async function finishPasskeyLogin(
+  db: Db,
+  rp: RelyingParty,
+  input: { response: AuthenticationResponseJSON; userAgent: string | null; now: Date },
+): Promise<string | null> {
+  const userId = await verifyPasskey(db, rp, input);
+  if (userId === null) return null;
+  return createSession(db, { userId, userAgent: input.userAgent, now: input.now });
 }

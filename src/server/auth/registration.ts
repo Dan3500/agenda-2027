@@ -5,16 +5,43 @@ import {
 } from "@simplewebauthn/server";
 import { and, eq, gt } from "drizzle-orm";
 import type { Db } from "../db/client";
-import { enrollmentTokens, passkeys } from "../db/schema";
+import { enrollmentTokens, passkeys, sessions } from "../db/schema";
 import { consumeChallenge, saveChallenge } from "./challenges";
 import { findEnrollmentUser } from "./enrollment";
+import { consumeRecoveryCode, findRecoveryUser } from "./recovery";
 import type { RelyingParty } from "./relying-party";
 import { createSession } from "./sessions";
 import { hashToken } from "./tokens";
 
-/** Devuelve null si el enlace no existe, ha caducado o ya se usó. */
-export async function startPasskeyRegistration(db: Db, rp: RelyingParty, token: string, now: Date) {
-  const user = await findEnrollmentUser(db, token, now);
+/** Lo que autoriza a registrar una passkey. */
+export type Grant = { kind: "link"; token: string } | { kind: "recovery"; code: string };
+
+const findUser = (db: Db, grant: Grant, now: Date) =>
+  grant.kind === "link"
+    ? findEnrollmentUser(db, grant.token, now)
+    : findRecoveryUser(db, grant.code);
+
+async function spend(tx: Db, grant: Grant, userId: number, now: Date): Promise<boolean> {
+  if (grant.kind === "recovery") {
+    if (!(await consumeRecoveryCode(tx, grant.code))) return false;
+    // Si se ha perdido todo, se cierran las sesiones que quedaran abiertas.
+    await tx.delete(sessions).where(eq(sessions.userId, userId));
+    return true;
+  }
+  const [used] = await tx
+    .delete(enrollmentTokens)
+    .where(
+      and(
+        eq(enrollmentTokens.tokenHash, hashToken(grant.token)),
+        gt(enrollmentTokens.expiresAt, now),
+      ),
+    );
+  return used.affectedRows === 1;
+}
+
+/** Devuelve null si el enlace o el código no valen, han caducado o ya se usaron. */
+export async function startPasskeyRegistration(db: Db, rp: RelyingParty, grant: Grant, now: Date) {
+  const user = await findUser(db, grant, now);
   if (!user) return null;
 
   const existing = await db
@@ -35,20 +62,20 @@ export async function startPasskeyRegistration(db: Db, rp: RelyingParty, token: 
   return options;
 }
 
-/** Guarda la passkey, gasta el enlace y abre sesión. Devuelve el token de la cookie, o null. */
+/** Guarda la passkey, gasta el enlace o el código y abre sesión. Devuelve el token de la cookie, o null. */
 export async function finishPasskeyRegistration(
   db: Db,
   rp: RelyingParty,
   input: {
-    token: string;
+    grant: Grant;
     response: RegistrationResponseJSON;
     deviceName: string;
     userAgent: string | null;
     now: Date;
   },
 ): Promise<string | null> {
-  const { token, response, deviceName, userAgent, now } = input;
-  const user = await findEnrollmentUser(db, token, now);
+  const { grant, response, deviceName, userAgent, now } = input;
+  const user = await findUser(db, grant, now);
   if (!user) return null;
 
   const verification = await verifyRegistrationResponse({
@@ -62,13 +89,8 @@ export async function finishPasskeyRegistration(
   const { credential } = verification.registrationInfo;
 
   return db.transaction(async (tx) => {
-    // Se gasta dentro de la transacción: dos altas a la vez no pueden usar el mismo enlace.
-    const [used] = await tx
-      .delete(enrollmentTokens)
-      .where(
-        and(eq(enrollmentTokens.tokenHash, hashToken(token)), gt(enrollmentTokens.expiresAt, now)),
-      );
-    if (used.affectedRows !== 1) return null;
+    // Se gasta dentro de la transacción: dos altas a la vez no pueden usar el mismo permiso.
+    if (!(await spend(tx, grant, user.id, now))) return null;
     await tx.insert(passkeys).values({
       credentialId: credential.id,
       userId: user.id,
