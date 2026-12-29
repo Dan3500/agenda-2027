@@ -2,14 +2,14 @@ type Props = {
   size: number;
   width: number;
   ratio: number;
-  /** Color de cada parte: una clase de Tailwind o el id de un degradado. */
+  /** Clases del círculo de fondo. */
   track: string;
-  className?: string;
-  gradient?: string;
+  /** Id del degradado de la parte hecha. */
+  gradient: string;
 };
 
 /** Un anillo de progreso. Sin `style`: la política de contenido no lo permite. */
-export function RingArc({ size, width, ratio, track, className = "", gradient }: Props) {
+export function RingArc({ size, width, ratio, track, gradient }: Props) {
   const center = size / 2;
   const radius = (size - width) / 2;
   const length = 2 * Math.PI * radius;
@@ -25,15 +25,15 @@ export function RingArc({ size, width, ratio, track, className = "", gradient }:
           strokeLinecap="round"
           strokeDasharray={`${(Math.min(ratio, 1) * length).toFixed(1)} ${(length * 2).toFixed(1)}`}
           transform={`rotate(-90 ${center} ${center})`}
-          stroke={gradient ? `url(#${gradient})` : undefined}
-          className={className}
+          stroke={`url(#${gradient})`}
         />
       )}
     </>
   );
 }
 
-export function Ring(props: Props) {
+/** `done` pone una marca en el centro. */
+export function Ring({ done = false, ...props }: Props & { done?: boolean }) {
   return (
     <svg
       aria-hidden="true"
@@ -44,6 +44,16 @@ export function Ring(props: Props) {
       className="flex-none"
     >
       <RingArc {...props} />
+      {done && (
+        <path
+          d="M-5.5 0.5l3.7 3.7L5.5 -3.8"
+          transform={`translate(${props.size / 2} ${props.size / 2})`}
+          stroke="currentColor"
+          strokeWidth="3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
     </svg>
   );
 }

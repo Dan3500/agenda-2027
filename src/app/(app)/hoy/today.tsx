@@ -14,9 +14,10 @@ import {
 import { areaRatio, type Habit, type HabitEntry } from "@/domain/progress";
 import { PendingLink } from "../../_ui/pending-link";
 import { Aurora } from "../../_ui/screen";
+import { RingGradients, type RingArea } from "./areas";
 import { HabitPanel } from "./habit-panel";
 import { useEntries, type SaveStatus } from "./use-entries";
-import { WeekRings, type RingArea } from "./week-rings";
+import { WeekRings } from "./week-rings";
 
 const AREAS: RingArea[] = ["fisico", "aprendizaje", "proyectos"];
 const LETTERS = ["L", "M", "X", "J", "V", "S", "D"];
@@ -48,6 +49,7 @@ export function Today({ today, week, habits, entries: fromServer }: Props) {
   return (
     <>
       <Aurora />
+      <RingGradients />
       <header className="text-white">
         <div className="mx-auto flex max-w-md flex-col gap-4 px-3.5 pt-6">
           <div className="flex items-baseline justify-between gap-3 px-1.5">

@@ -1,31 +1,10 @@
 import type { Day } from "@/domain/dates";
 import { habitWeek, type Habit, type HabitEntry } from "@/domain/progress";
 import { RATINGS } from "@/domain/ratings";
+import { AREAS, type RingArea } from "./areas";
 import { Ring } from "./ring";
-import type { RingArea } from "./week-rings";
 
-const STYLES: Record<RingArea, { name: string; panel: string; marked: string; ring: string }> = {
-  fisico: {
-    name: "Físico",
-    panel: "bg-panel-fisico",
-    marked: "bg-white/90 text-[#a8005a]",
-    ring: "stroke-[#d6006c]",
-  },
-  aprendizaje: {
-    name: "Aprendizaje",
-    panel: "bg-panel-aprendizaje",
-    marked: "bg-white/90 text-[#2450c8]",
-    ring: "stroke-[#325fcf]",
-  },
-  proyectos: {
-    name: "Proyectos",
-    panel: "bg-panel-proyectos",
-    marked: "bg-white/90 text-[#5b35b8]",
-    ring: "stroke-[#7f0289]",
-  },
-};
 const FOCUS = "focus-visible:outline-white disabled:opacity-60";
-const TRACK = "stroke-white/30";
 
 type Props = {
   area: RingArea;
@@ -40,7 +19,7 @@ type Props = {
 export function HabitPanel({ area, habits, entries, day, disabled, onChange }: Props) {
   const own = habits.filter((habit) => habit.area === area);
   if (own.length === 0) return null;
-  const style = STYLES[area];
+  const style = AREAS[area];
   const valueOf = (habit: Habit) =>
     entries.find((entry) => entry.habitId === habit.id && entry.day === day)?.value ?? 0;
   const ofKind = (kind: Habit["kind"]) => own.filter((habit) => habit.kind === kind);
@@ -74,8 +53,9 @@ export function HabitPanel({ area, habits, entries, day, disabled, onChange }: P
                     size={44}
                     width={7}
                     ratio={ratio}
-                    track={done ? "stroke-black/10" : TRACK}
-                    className={done ? style.ring : "stroke-white"}
+                    track={done ? style.track : style.glowTrack}
+                    gradient={`${done ? "ring" : "glow"}-${area}`}
+                    done={done}
                   />
                   {text}
                 </span>
@@ -119,7 +99,7 @@ export function HabitPanel({ area, habits, entries, day, disabled, onChange }: P
           "h-12 w-11 text-2xl font-medium focus-visible:outline-white disabled:opacity-40";
         return (
           <div key={habit.id} className="flex items-center gap-3">
-            <Ring size={48} width={7} ratio={ratio} track={TRACK} className="stroke-white" />
+            <Ring size={48} width={7} ratio={ratio} track={style.glowTrack} gradient={`glow-${area}`} />
             <div className="min-w-0 flex-1">
               <h3 className="font-semibold">{habit.name}</h3>
               <p className="text-sm">{text}</p>

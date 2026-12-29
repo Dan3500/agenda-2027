@@ -10,11 +10,13 @@ type Props = {
   title: string;
   /** Dirección a la que lleva «Volver». */
   back?: string;
+  /** Sin recuadro, cuando la pantalla trae los suyos. */
+  bare?: boolean;
   children: ReactNode;
 };
 
 /** Pantalla de la zona privada: título y contenido en un recuadro de cristal. */
-export function Screen({ title, back, children }: Props) {
+export function Screen({ title, back, bare = false, children }: Props) {
   return (
     <main className="min-h-dvh pb-28">
       <Aurora />
@@ -32,7 +34,7 @@ export function Screen({ title, back, children }: Props) {
         </div>
       </header>
       <div className="mx-auto max-w-md px-3.5">
-        <div className="rounded-3xl bg-frost px-4 py-5 glass">{children}</div>
+        {bare ? children : <div className="rounded-3xl bg-frost px-4 py-5 glass">{children}</div>}
       </div>
     </main>
   );

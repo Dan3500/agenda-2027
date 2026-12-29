@@ -32,7 +32,7 @@ export function Nav() {
   const path = usePathname();
   return (
     <nav aria-label="Pantallas" className="fixed inset-x-3.5 bottom-3 mx-auto max-w-sm rounded-full bg-frost glass">
-      <div className="grid grid-cols-2 px-3 py-1">
+      <div className="grid grid-cols-2 gap-1 p-1.5">
         {TABS.map(({ href, name, icon }) => {
           const current = href === "/" ? path === "/" : path !== "/";
           return (
@@ -40,7 +40,7 @@ export function Nav() {
               key={href}
               href={href}
               current={current}
-              className={`flex min-h-14 items-center justify-center text-[13px] ${current ? "font-bold" : "font-medium text-soft"}`}
+              className={`flex min-h-13 items-center justify-center rounded-full text-[13px] ${current ? "bg-aprendizaje/14 font-bold" : "font-medium text-soft"}`}
             >
               <svg
                 aria-hidden="true"
