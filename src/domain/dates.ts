@@ -35,12 +35,6 @@ export function weekendOf(day: Day): Day | null {
   return position < 5 ? null : addDays(day, 5 - position);
 }
 
-/**
- * Último mes cuyo ahorro se puede cerrar: el actual si hoy es su último día y, si no,
- * el anterior. Null mientras no haya terminado enero de 2027.
- */
-export function lastClosableMonth(today: Day): Month | null {
-  const tomorrow = addDays(today, 1);
-  const month = monthOf(addDays(`${monthOf(tomorrow)}-01`, -1));
-  return month >= monthOf(FIRST_DAY) ? month : null;
-}
+/** El dinero de un mes se puede apuntar desde que empieza: así vale el día que cobras. */
+export const canLogMonth = (month: Month, today: Day): boolean =>
+  month >= monthOf(FIRST_DAY) && month <= monthOf(today);

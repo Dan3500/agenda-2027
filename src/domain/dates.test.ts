@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
+  canLogMonth,
   canLogOn,
   dayInMadrid,
   daysBetween,
-  lastClosableMonth,
   weekendOf,
   weekOf,
 } from "./dates";
@@ -65,13 +65,10 @@ it.each([
 });
 
 it.each([
-  ["2027-01-30", null],
-  ["2027-01-31", "2027-01"],
-  ["2027-02-01", "2027-01"],
-  ["2027-02-27", "2027-01"],
-  ["2027-02-28", "2027-02"],
-  ["2027-12-31", "2027-12"],
-  ["2028-01-05", "2027-12"],
-])("el %s se puede cerrar hasta %s", (today, month) => {
-  expect(lastClosableMonth(today)).toBe(month);
+  ["2026-12", false],
+  ["2027-01", true],
+  ["2027-02", true], // El mes en curso, para apuntarlo al cobrar.
+  ["2027-03", false],
+])("el 10 de febrero, apuntar el dinero de %s: %s", (month, allowed) => {
+  expect(canLogMonth(month, "2027-02-10")).toBe(allowed);
 });

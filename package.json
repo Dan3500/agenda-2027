@@ -21,6 +21,8 @@
     "db:migrate:produccion": "scripts/migrate-produccion.sh",
     "enlace": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/crear-enlace.mts",
     "enlace:produccion": "scripts/crear-enlace-produccion.sh",
+    "datos": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/datos-iniciales.mts",
+    "datos:produccion": "scripts/datos-iniciales-produccion.sh",
     "test:e2e": "playwright test"
   },
   "dependencies": {
