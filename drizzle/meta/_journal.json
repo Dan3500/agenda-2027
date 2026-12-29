@@ -8,6 +8,13 @@
       "when": 1798470895369,
       "tag": "0000_juego_de_caracteres",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1798554219078,
+      "tag": "0001_acceso",
+      "breakpoints": true
     }
   ]
 }

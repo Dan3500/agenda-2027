@@ -17,7 +17,8 @@
     "db:start": "scripts/db-local.sh start",
     "db:stop": "scripts/db-local.sh stop",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/migrate.mts"
+    "db:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/migrate.mts",
+    "db:migrate:produccion": "scripts/migrate-produccion.sh"
   },
   "dependencies": {
     "drizzle-orm": "0.45.4",
