@@ -1,4 +1,4 @@
-import { drizzle } from "drizzle-orm/mysql2";
+import { drizzle, type MySql2Database } from "drizzle-orm/mysql2";
 import { createPool, type Pool } from "mysql2/promise";
 import { parseEnv } from "../env";
 
@@ -18,7 +18,9 @@ export function getPool(): Pool {
   return globalForDb.agendaPool;
 }
 
+export type Db = MySql2Database;
+
 /** MariaDB: usar select/insert/update, no `db.query` (genera SQL solo de MySQL). */
-export function getDb() {
+export function getDb(): Db {
   return drizzle({ client: getPool() });
 }

@@ -3,19 +3,13 @@ import { migrate } from "drizzle-orm/mysql2/migrator";
 import { createPool, type Pool, type RowDataPacket } from "mysql2/promise";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { isDatabaseUp } from "@/server/db/health";
+import { dbName, emptyDatabase } from "./test-db";
 
-const url = process.env.TEST_DATABASE_URL;
-if (!url) throw new Error("Falta TEST_DATABASE_URL (copia .env.example en .env.local)");
-const dbName = new URL(url).pathname.slice(1);
-if (!dbName.endsWith("_test")) throw new Error("TEST_DATABASE_URL debe acabar en _test");
 
 let pool: Pool;
 
 beforeAll(async () => {
-  pool = createPool({ uri: url, connectionLimit: 1, timezone: "Z" });
-  await pool.query(`DROP DATABASE IF EXISTS \`${dbName}\``);
-  await pool.query(`CREATE DATABASE \`${dbName}\` CHARACTER SET latin1`);
-  await pool.query(`USE \`${dbName}\``);
+  pool = await emptyDatabase();
 });
 
 afterAll(() => pool.end());
