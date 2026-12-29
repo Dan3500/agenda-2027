@@ -1,6 +1,6 @@
 import type { NextConfig } from "next";
 
-// La CSP completa llega con el login (tarea 10).
+// La política de contenido (CSP) está en src/proxy.ts, porque cambia en cada visita.
 const securityHeaders = [
   // Sin includeSubDomains: solo afecta a este subdominio.
   { key: "Strict-Transport-Security", value: "max-age=31536000" },

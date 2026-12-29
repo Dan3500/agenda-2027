@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import {
   addAuthenticator,
   enrolledDevice,
@@ -6,6 +6,7 @@ import {
   login,
   newLink,
   syncPasskeys,
+  test,
 } from "./helpers";
 
 test("cierra la sesión de otro dispositivo sin salir del propio", async ({ page, browser }) => {

@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { addAuthenticator, enrolledDevice, expectConnected, login, newLink } from "./helpers";
+import { expect, type Page } from "@playwright/test";
+import { addAuthenticator, enrolledDevice, expectConnected, login, newLink, test } from "./helpers";
 
 async function createCode(page: Page) {
   await page.goto("/codigo");

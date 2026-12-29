@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect } from "@playwright/test";
 import {
   addAuthenticator,
   enrolledDevice,
@@ -7,6 +7,7 @@ import {
   newLink,
   resetCounters,
   syncPasskeys,
+  test,
 } from "./helpers";
 
 const COOKIE = "__Host-agenda_session";
