@@ -13,6 +13,7 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Publicación automática y base de datos | Hecho |
 | Backup diario cifrado | Hecho |
 | Login con passkey, sesiones, dispositivos y código de recuperación | Hecho |
+| Reglas de fechas y objetivos | Hecho |
 | Pantallas Hoy, Semana, Año y Ajustes | Pendiente |
 
 Todavía no se pueden registrar hábitos: lo construido hasta ahora es la base segura sobre la que irán.
@@ -62,10 +63,68 @@ src/
     db/           Tablas y conexión
 drizzle/          Migraciones: los cambios de la base de datos, en SQL
 scripts/          Tareas que se lanzan desde el Mac, y el backup
-tests/            Tests de base de datos y de navegador
+tests/            Tests que no van junto al código
 ```
 
-Las reglas de `domain/` van separadas para poder probarlas solas y cambiarlas sin tocar las pantallas.
+## Arquitectura
+
+Es un **monolito por capas**: un solo programa, dividido en tres partes con una responsabilidad cada una. Para una persona y un hosting compartido, separar el frontend y el backend solo añadiría trabajo.
+
+```mermaid
+flowchart TD
+  A["<b>app/</b><br>Pantallas y acciones"] --> S["<b>server/</b><br>Sesiones, passkeys y consultas"]
+  A --> D["<b>domain/</b><br>Reglas de la agenda"]
+  S --> D
+  S --> B[(MariaDB)]
+```
+
+| Capa | Se encarga de | No puede |
+|---|---|---|
+| `app/` | Mostrar páginas, comprobar la sesión y validar lo que llega | Consultar la base de datos directamente |
+| `server/` | Leer y guardar datos, y todo lo del login | Depender de las pantallas |
+| `domain/` | Decidir: qué semana es, si se cumple un objetivo, qué días se pueden registrar | Importar nada de fuera: ni web, ni base de datos, ni paquetes |
+
+Las flechas van en un solo sentido, y ESLint lo vigila: si una capa importa lo que no debe, la CI falla.
+
+### El recorrido de un cambio
+
+Así funciona hoy cerrar la sesión de otro dispositivo, y así irán los hábitos:
+
+1. **Pantalla** (`app/(app)/dispositivos/page.tsx`): se genera en el servidor y muestra la lista.
+2. **Botón** (`close-session-button.tsx`): se ejecuta en el navegador y avisa mientras espera.
+3. **Acción** (`dispositivos/actions.ts`): comprueba la sesión, valida los datos y llama a `server/`.
+4. **Servidor** (`server/auth/sessions.ts`): borra la sesión en la base de datos.
+5. **Respuesta**: Next.js vuelve a generar la página con los datos nuevos.
+
+## Diseño del código
+
+- **Funciones, no clases.** Cada archivo agrupa las funciones de un tema.
+- **Lo que una función necesita se le pasa.** La base de datos y la hora entran como parámetros: `findSession(db, token, now)`. Así un test puede fijar que «ahora» es el domingo del cambio de hora.
+- **El servidor por defecto.** Solo se envía al navegador el código de lo que es interactivo, en componentes pequeños con `"use client"`.
+- **Desconfiar en la entrada.** Lo que llega del navegador se valida en la acción antes de usarlo.
+- **Las fechas son días, no instantes.** Un registro es del `2027-01-31`, sin hora. La hora de Madrid solo interviene para saber qué día es hoy.
+- **Lo calculable no se guarda.** El progreso semanal sale de los registros, así que corregir un día pasado lo actualiza todo.
+- **Sin piezas por si acaso.** Una abstracción o una dependencia entra cuando hace falta, no antes.
+
+### Qué prueba cada tipo de test
+
+| Tests | Dónde | Qué prueban |
+|---|---|---|
+| Rápidos | Junto al código, en `src/`, y en `tests/unit/` | Reglas y funciones sueltas |
+| De base de datos | `tests/db/` | Consultas y migraciones en una MariaDB real |
+| De navegador | `tests/e2e/` | La app completa, como la usaría una persona |
+
+## Reglas de la agenda
+
+Están en `src/domain/`:
+
+- La semana va de lunes a domingo, en hora de Madrid.
+- Se puede registrar desde el 1 de enero de 2027 hasta hoy.
+- El objetivo semanal puede ser de veces («4 días») o de cantidad («90 minutos»).
+- Un objetivo vale desde un lunes. Cambiarlo no altera las semanas pasadas.
+- No hay rachas: fallar un día no resta.
+- Hay un peso por fin de semana.
+- El ahorro de un mes se puede cerrar desde su último día.
 
 ## Qué pasa al abrir la web
 
