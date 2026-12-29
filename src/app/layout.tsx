@@ -28,7 +28,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es" className={figtree.variable}>
-      <body className="min-h-dvh bg-ground font-sans text-ink antialiased">
+      <body className="min-h-dvh font-sans text-ink antialiased">
         {children}
       </body>
     </html>
