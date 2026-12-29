@@ -5,6 +5,7 @@ import { requirePageSession } from "@/server/auth/session-cookie";
 import { listSessions } from "@/server/auth/sessions";
 import { getDb } from "@/server/db/client";
 import { logout } from "../actions";
+import { CloseSessionButton } from "../close-session-button";
 import { closeDevice } from "./actions";
 
 export default async function DevicesPage() {
@@ -36,13 +37,7 @@ export default async function DevicesPage() {
               </div>
               <form action={isCurrent ? logout : closeDevice}>
                 <input type="hidden" name="id" value={device.tokenHash} />
-                <button
-                  type="submit"
-                  aria-label={`Cerrar sesión en ${name}`}
-                  className="min-h-11 rounded-xl border border-neutral-300 px-4 text-sm font-medium dark:border-neutral-700"
-                >
-                  Cerrar sesión
-                </button>
+                <CloseSessionButton device={name} className="min-h-11 text-sm" />
               </form>
             </li>
           );

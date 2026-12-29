@@ -3,6 +3,7 @@ import {
   addAuthenticator,
   enrolledDevice,
   expectConnected,
+  holdActions,
   login,
   newLink,
   syncPasskeys,
@@ -25,7 +26,11 @@ test("cierra la sesión de otro dispositivo sin salir del propio", async ({ page
   await expect(page.getByText("Este dispositivo", { exact: true })).toHaveCount(1);
   await expect(page.getByText("Último uso: hoy")).toBeVisible();
 
+  const release = await holdActions(page);
   await page.getByRole("button", { name: "Cerrar sesión en Mac · Safari" }).click();
+  await expect(page.getByRole("button", { name: "Cerrando sesión en Mac · Safari" })).toBeDisabled();
+  await expect(page.getByText("Cerrando…")).toHaveCount(1);
+  release();
   await expect(page.getByRole("listitem")).toHaveCount(1);
   await other.goto("http://localhost:3100/");
   await expect(other).toHaveURL(/entrar/);

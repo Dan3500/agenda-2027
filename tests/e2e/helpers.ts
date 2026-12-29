@@ -60,6 +60,17 @@ export async function syncPasskeys(from: Authenticator, to: Authenticator) {
   }
 }
 
+/** Retiene las peticiones al servidor, como con mala cobertura, hasta llamar a lo que devuelve. */
+export async function holdActions(page: Page) {
+  let release = () => {};
+  const released = new Promise<void>((resolve) => (release = resolve));
+  await page.route("**/*", async (route) => {
+    if (route.request().method() === "POST") await released;
+    await route.continue();
+  });
+  return release;
+}
+
 export const register = (page: Page) =>
   page.getByRole("button", { name: "Crear passkey" }).click();
 export const login = (page: Page) => page.getByRole("button", { name: "Entrar" }).click();
