@@ -32,3 +32,8 @@ it("no cuenta los días de otras semanas", () => {
 it("cuenta los días de cada nivel", () => {
   expect(countRatings(days([1, 1, 2, 3, 4, 4]))).toEqual({ 1: 2, 2: 1, 3: 1, 4: 2 });
 });
+
+it("con un objetivo más bajo, pasarse también lo cumple", () => {
+  const week = ratingWeek({ perfect: 3, good: 5 }, days([1, 1, 1, 1, 2, 2]), MONDAY);
+  expect(week).toMatchObject({ ratio: 1, met: true });
+});
