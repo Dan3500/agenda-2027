@@ -39,9 +39,11 @@ create_databases() {
   "$BASE/bin/mariadb" --no-defaults -S "$SOCKET" -u "$(id -un)" <<'SQL'
 CREATE DATABASE IF NOT EXISTS agenda;
 CREATE DATABASE IF NOT EXISTS agenda_test;
+CREATE DATABASE IF NOT EXISTS agenda_e2e_test;
 CREATE USER IF NOT EXISTS 'agenda'@'localhost' IDENTIFIED BY 'agenda';
 GRANT ALL ON agenda.* TO 'agenda'@'localhost';
 GRANT ALL ON agenda_test.* TO 'agenda'@'localhost';
+GRANT ALL ON agenda_e2e_test.* TO 'agenda'@'localhost';
 SQL
 }
 

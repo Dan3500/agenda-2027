@@ -18,9 +18,14 @@
     "db:stop": "scripts/db-local.sh stop",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/migrate.mts",
-    "db:migrate:produccion": "scripts/migrate-produccion.sh"
+    "db:migrate:produccion": "scripts/migrate-produccion.sh",
+    "enlace": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --env-file-if-exists=.env.local scripts/crear-enlace.mts",
+    "enlace:produccion": "scripts/crear-enlace-produccion.sh",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@simplewebauthn/browser": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "drizzle-orm": "0.45.4",
     "mysql2": "3.27.0",
     "next": "16.5.3",
@@ -29,6 +34,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "24.19.5",
     "@types/react": "19.3.4",

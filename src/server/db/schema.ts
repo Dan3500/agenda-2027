@@ -84,3 +84,12 @@ export const authAttempts = mysqlTable(
   },
   (table) => [index("auth_attempts_lookup_idx").on(table.kind, table.ipHash, table.createdAt)],
 );
+
+/** Enlaces de un solo uso para registrar una passkey. Los crea un script. */
+export const enrollmentTokens = mysqlTable("enrollment_tokens", {
+  tokenHash: token("token_hash", { length: 64 }).primaryKey(),
+  userId: int("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  expiresAt: datetime("expires_at").notNull(),
+});
