@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays,
-  canLogMonth,
   canLogOn,
   dayInMadrid,
   daysBetween,
@@ -47,8 +46,8 @@ it.each([
 });
 
 it.each([
-  ["2026-12-31", false],
-  ["2027-01-01", true],
+  ["2026-12-27", false],
+  ["2026-12-28", true],
   ["2027-02-10", true],
   ["2027-02-11", false],
 ])("el 10 de febrero, registrar en %s: %s", (day, allowed) => {
@@ -64,15 +63,6 @@ it.each([
   ["2027-08-01", "2027-07-31"], // El fin de semana cruza de mes.
 ])("el fin de semana de %s es %s", (day, saturday) => {
   expect(weekendOf(day)).toBe(saturday);
-});
-
-it.each([
-  ["2026-12", false],
-  ["2027-01", true],
-  ["2027-02", true], // El mes en curso, para apuntarlo al cobrar.
-  ["2027-03", false],
-])("el 10 de febrero, apuntar el dinero de %s: %s", (month, allowed) => {
-  expect(canLogMonth(month, "2027-02-10")).toBe(allowed);
 });
 
 it("escribe el día con palabras", () => {

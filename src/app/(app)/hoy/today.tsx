@@ -8,7 +8,6 @@ import {
   FIRST_DAY,
   longDay,
   weekdayName,
-  weekOf,
   type Day,
 } from "@/domain/dates";
 import { areaRatio, type Habit, type HabitEntry } from "@/domain/progress";
@@ -44,10 +43,7 @@ type Props = {
 /** La semana, sus anillos y lo que se registra cada día. */
 export function Today({ today, week, habits, entries: fromServer, figures }: Props) {
   const days = daysOfWeek(week);
-  const started = today >= FIRST_DAY;
-  const start = week < FIRST_DAY ? FIRST_DAY : week; // la primera semana empieza el 1 de enero
-  const initialDay = started && days.includes(today) ? today : start;
-  const [day, setDay] = useState(initialDay);
+  const [day, setDay] = useState(days.includes(today) ? today : week);
   const { entries, save, status, setStatus } = useEntries(fromServer);
 
   const ratios = AREAS.flatMap((area): [RingArea, number][] => {
@@ -71,7 +67,7 @@ export function Today({ today, week, habits, entries: fromServer, figures }: Pro
             </p>
           </div>
           <div className="-my-2 flex items-center justify-between">
-            {week > weekOf(FIRST_DAY) ? (
+            {week > FIRST_DAY ? (
               <PendingLink href={`/?semana=${addDays(week, -7)}`} label="Semana anterior" className={arrow}>
                 ‹
               </PendingLink>
@@ -115,11 +111,6 @@ export function Today({ today, week, habits, entries: fromServer, figures }: Pro
       </header>
 
       <div className="mx-auto flex max-w-md flex-col gap-3.5 px-3.5 pt-3.5">
-        {!started && (
-          <p className="rounded-3xl bg-frost px-4 py-3 font-medium glass">
-            Podrás empezar a apuntar el {longDay(FIRST_DAY)}.
-          </p>
-        )}
         {AREAS.map((area) => (
           <HabitPanel
             key={area}
