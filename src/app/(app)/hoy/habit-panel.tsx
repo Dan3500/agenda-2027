@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { Day } from "@/domain/dates";
 import { habitWeek, type Habit, type HabitEntry } from "@/domain/progress";
 import { RATINGS } from "@/domain/ratings";
@@ -13,10 +14,12 @@ type Props = {
   day: Day;
   disabled: boolean;
   onChange: (habit: Habit, value: number) => void;
+  /** Lo que va al final del panel. */
+  children?: ReactNode;
 };
 
 /** Los hábitos de un área, con un control distinto según cómo se mide cada uno. */
-export function HabitPanel({ area, habits, entries, day, disabled, onChange }: Props) {
+export function HabitPanel({ area, habits, entries, day, disabled, onChange, children }: Props) {
   const own = habits.filter((habit) => habit.area === area);
   if (own.length === 0) return null;
   const style = AREAS[area];
@@ -130,6 +133,7 @@ export function HabitPanel({ area, habits, entries, day, disabled, onChange }: P
           </div>
         );
       })}
+      {children}
     </section>
   );
 }

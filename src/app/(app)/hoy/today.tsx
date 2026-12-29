@@ -12,12 +12,16 @@ import {
   type Day,
 } from "@/domain/dates";
 import { areaRatio, type Habit, type HabitEntry } from "@/domain/progress";
+import type { Metric } from "@/domain/metrics";
+import type { Expense, MoneyGoals } from "@/server/agenda/money";
 import { PendingLink } from "../../_ui/pending-link";
 import { Aurora } from "../../_ui/screen";
 import { RingGradients, type RingArea } from "./areas";
 import { HabitPanel } from "./habit-panel";
+import { MoneyPanel } from "./money-panel";
 import { useEntries, type SaveStatus } from "./use-entries";
 import { WeekRings } from "./week-rings";
+import { WeightRow } from "./weight-row";
 
 const AREAS: RingArea[] = ["fisico", "aprendizaje", "proyectos"];
 const LETTERS = ["L", "M", "X", "J", "V", "S", "D"];
@@ -29,16 +33,22 @@ const STATUS: Record<SaveStatus, string> = {
 };
 const capitalize = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
 
-type Props = { today: Day; week: Day; habits: Habit[]; entries: HabitEntry[] };
+type Props = {
+  today: Day;
+  week: Day;
+  habits: Habit[];
+  entries: HabitEntry[];
+  figures: { metrics: Metric[]; expenses: Expense[]; goals: MoneyGoals };
+};
 
 /** La semana, sus anillos y lo que se registra cada día. */
-export function Today({ today, week, habits, entries: fromServer }: Props) {
+export function Today({ today, week, habits, entries: fromServer, figures }: Props) {
   const days = daysOfWeek(week);
   const started = today >= FIRST_DAY;
   const start = week < FIRST_DAY ? FIRST_DAY : week; // la primera semana empieza el 1 de enero
   const initialDay = started && days.includes(today) ? today : start;
   const [day, setDay] = useState(initialDay);
-  const { entries, save, status } = useEntries(fromServer);
+  const { entries, save, status, setStatus } = useEntries(fromServer);
 
   const ratios = AREAS.flatMap((area): [RingArea, number][] => {
     const ratio = areaRatio(area, habits, entries, week);
@@ -119,8 +129,25 @@ export function Today({ today, week, habits, entries: fromServer }: Props) {
             day={day}
             disabled={!canLogOn(day, today)}
             onChange={(habit, value) => save({ habitId: habit.id, day, value })}
-          />
+          >
+            {area === "fisico" && (
+              <WeightRow
+                key={day}
+                metrics={figures.metrics}
+                day={day}
+                disabled={!canLogOn(day, today)}
+                onStatus={setStatus}
+              />
+            )}
+          </HabitPanel>
         ))}
+        <MoneyPanel
+          key={day}
+          {...figures}
+          day={day}
+          disabled={!canLogOn(day, today)}
+          onStatus={setStatus}
+        />
       </div>
     </>
   );

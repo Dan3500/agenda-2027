@@ -63,5 +63,5 @@ export function useEntries(fromServer: HabitEntry[]) {
     ...fromServer.filter((entry) => !(keyOf(entry) in changes)),
     ...Object.values(changes),
   ];
-  return { entries, save, status };
+  return { entries, save, status, setStatus };
 }

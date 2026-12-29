@@ -58,6 +58,7 @@
   --background-image-panel-fisico: linear-gradient(135deg, rgb(214 0 108 / 0.88), rgb(163 20 143 / 0.72));
   --background-image-panel-aprendizaje: linear-gradient(135deg, rgb(36 80 200 / 0.88), rgb(79 82 198 / 0.72));
   --background-image-panel-proyectos: linear-gradient(135deg, rgb(91 53 184 / 0.88), rgb(138 43 176 / 0.72));
+  --background-image-panel-dinero: linear-gradient(135deg, rgb(176 74 8 / 0.92), rgb(194 47 79 / 0.78));
   --background-image-aurora: var(--aurora);
   --background-image-action: linear-gradient(100deg, #2450c8, #325fcf 55%, #7a3fc4 85%, #b0329f);
 }

@@ -48,7 +48,10 @@ export const weekdayName = (day: Day): string => WEEKDAYS[weekday(day)]!;
 
 /** «viernes, 1 de enero» */
 export const longDay = (day: Day): string =>
-  `${weekdayName(day)}, ${Number(day.slice(8))} de ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
+  `${weekdayName(day)}, ${Number(day.slice(8))} de ${monthName(day)}`;
+
+/** «enero» */
+export const monthName = (month: Month): string => MONTHS[Number(month.slice(5, 7)) - 1]!;
 
 /**
  * La semana que hay que enseñar. Lo pedido puede venir de la dirección de la web: si no es
