@@ -3,6 +3,7 @@ import {
   addAuthenticator,
   enrolledDevice,
   expectConnected,
+  holdActions,
   login,
   newLink,
   resetCounters,
@@ -68,6 +69,16 @@ test("entra en otro dispositivo con la passkey sincronizada", async ({ page, bro
   await expect(iphone).toHaveURL(/entrar/);
   await page.reload();
   await expectConnected(page);
+});
+
+test("al salir, avisa mientras se cierra la sesión", async ({ page }) => {
+  await enrolledDevice(page);
+  const release = await holdActions(page);
+  await page.getByRole("button", { name: "Cerrar sesión" }).click();
+  await expect(page.getByText("Cerrando…")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Cerrando sesión" })).toBeDisabled();
+  release();
+  await expect(page).toHaveURL("/entrar");
 });
 
 test("una passkey que la agenda no conoce no entra", async ({ page, context }) => {

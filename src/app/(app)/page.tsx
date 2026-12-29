@@ -3,6 +3,7 @@ import { hasRecoveryCode } from "@/server/auth/recovery";
 import { requirePageSession } from "@/server/auth/session-cookie";
 import { getDb } from "@/server/db/client";
 import { logout } from "./actions";
+import { CloseSessionButton } from "./close-session-button";
 
 export default async function HomePage() {
   const { userId } = await requirePageSession();
@@ -26,12 +27,7 @@ export default async function HomePage() {
         {hasCode ? "Código de recuperación" : "Crea tu código de recuperación"}
       </Link>
       <form action={logout}>
-        <button
-          type="submit"
-          className="mt-3 min-h-12 w-full rounded-xl border border-neutral-300 px-4 font-medium dark:border-neutral-700"
-        >
-          Cerrar sesión
-        </button>
+        <CloseSessionButton className="mt-3 min-h-12 w-full" />
       </form>
     </main>
   );
