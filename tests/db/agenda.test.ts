@@ -136,7 +136,7 @@ describe("registros de la semana", () => {
     const save = (change: Partial<typeof good>, user = userId) =>
       saveEntry(db, user, { ...good, ...change }, TODAY);
     expect(await save({ day: "2027-01-16" })).toBe(false);
-    expect(await save({ day: "2026-12-31" })).toBe(false);
+    expect(await save({ day: "2026-12-27" })).toBe(false);
     expect(await save({ value: 5 })).toBe(false);
     expect(await save({ value: -1 })).toBe(false);
     expect(await save({ habitId: id("Cardio"), value: 2 })).toBe(false);
@@ -234,7 +234,7 @@ describe("peso y dinero", () => {
     const spend = (day: string, amount: number) =>
       addExpense(db, userId, { day, amount, note: null }, TODAY);
     expect(await spend("2027-02-03", 5)).toBe(false);
-    expect(await spend("2026-12-31", 5)).toBe(false);
+    expect(await spend("2026-12-27", 5)).toBe(false);
     expect(await spend("2027-02-01", 0)).toBe(false);
     expect(await spend("2027-02-01", 10_000_000)).toBe(false);
     expect(await saveStartBalance(db, userId, -1)).toBe(false);

@@ -3,8 +3,8 @@ export type Day = string;
 /** Mes del calendario, «2027-01». */
 export type Month = string;
 
-/** Primer día que se puede registrar. */
-export const FIRST_DAY: Day = "2027-01-01";
+/** Primer día que se puede registrar: el lunes de la semana del 1 de enero de 2027. */
+export const FIRST_DAY: Day = "2026-12-28";
 
 const DAY_MS = 86_400_000;
 const madrid = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Madrid" });
@@ -58,17 +58,16 @@ export const monthName = (month: Month): string => MONTHS[Number(month.slice(5, 
  * una fecha, o cae fuera de lo que se puede registrar, se ajusta.
  */
 export function weekToShow(requested: string | undefined, today: Day): Day {
-  const first = weekOf(FIRST_DAY);
-  const last = today < FIRST_DAY ? first : weekOf(today);
+  const last = today < FIRST_DAY ? FIRST_DAY : weekOf(today);
   const valid = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) && !isNaN(Date.parse(requested));
   if (!valid) return last;
   const week = weekOf(requested);
-  return week < first ? first : week > last ? last : week;
+  return week < FIRST_DAY ? FIRST_DAY : week > last ? last : week;
 }
 
 export const monthOf = (day: Day): Month => day.slice(0, 7);
 
-/** Se puede registrar desde el 1 de enero de 2027 hasta hoy, nunca en el futuro. */
+/** Se puede registrar desde el primer día hasta hoy, nunca en el futuro. */
 export const canLogOn = (day: Day, today: Day): boolean => day >= FIRST_DAY && day <= today;
 
 /** El sábado de su fin de semana, o null si es entre semana. Hay un peso por fin de semana. */
@@ -76,7 +75,3 @@ export function weekendOf(day: Day): Day | null {
   const position = weekday(day);
   return position < 5 ? null : addDays(day, 5 - position);
 }
-
-/** El dinero de un mes se puede apuntar desde que empieza: así vale el día que cobras. */
-export const canLogMonth = (month: Month, today: Day): boolean =>
-  month >= monthOf(FIRST_DAY) && month <= monthOf(today);

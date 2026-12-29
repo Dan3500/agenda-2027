@@ -19,7 +19,7 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Instalable en la pantalla de inicio | Hecho |
 | Pantallas Semana y Año, y editar metas y hábitos en Ajustes | Pendiente |
 
-Se puede registrar desde el 1 de enero de 2027.
+Se puede registrar desde el lunes 28 de diciembre de 2026.
 
 ## Cómo encajan las piezas
 
@@ -126,7 +126,7 @@ Los anillos se calculan con las reglas de `domain/`, las mismas en el navegador 
 Están en `src/domain/`:
 
 - La semana va de lunes a domingo, en hora de Madrid.
-- Se puede registrar desde el 1 de enero de 2027 hasta hoy.
+- Se puede registrar desde el 28 de diciembre de 2026, lunes de la semana del 1 de enero, hasta hoy.
 - El objetivo semanal puede ser de veces («4 días») o de cantidad («90 minutos»).
 - Un objetivo vale desde un lunes. Cambiarlo no altera las semanas pasadas.
 - No hay rachas: fallar un día no resta.

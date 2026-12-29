@@ -62,16 +62,15 @@ test("se puede rellenar un día pasado, pero no uno futuro", async ({ page }) =>
   await expect(button(page, "Musculación")).toHaveAttribute("aria-pressed", "false");
   await expect(button(page, "Musculación")).toContainText("1 de 3");
 
-  // Hasta la semana del 1 de enero, y no más atrás.
+  // Hasta el lunes 28 de diciembre, y no más atrás.
   const previous = page.getByRole("link", { name: "Semana anterior" });
   await expect(page.getByRole("link", { name: "Semana siguiente" })).toHaveCount(0);
   await previous.click();
   await expect(button(page, "lunes, 4 de enero")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "Musculación")).toContainText("0 de 3");
   await previous.click();
-  await expect(button(page, "jueves, 31 de diciembre")).toBeDisabled();
   await expect(previous).toHaveCount(0);
-  await expect(button(page, "viernes, 1 de enero")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(page, "lunes, 28 de diciembre")).toHaveAttribute("aria-pressed", "true");
   await expect(button(page, "Musculación")).toBeEnabled();
 });
 
