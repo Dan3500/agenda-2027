@@ -14,9 +14,11 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Backup diario cifrado | Hecho |
 | Login con passkey, sesiones, dispositivos y código de recuperación | Hecho |
 | Reglas, tablas y datos iniciales de la agenda | Hecho |
-| Pantallas Hoy, Semana, Año y Ajustes | Pendiente |
+| Pantalla Hoy: entrenos, comida y minutos | Hecho |
+| Hoy: peso, gastos y ahorro | Pendiente |
+| Pantallas Semana y Año, y editar metas y hábitos en Ajustes | Pendiente |
 
-Todavía no se pueden registrar hábitos: lo construido hasta ahora es la base segura sobre la que irán.
+Se puede registrar desde el 1 de enero de 2027.
 
 ## Cómo encajan las piezas
 
@@ -52,7 +54,7 @@ Las versiones exactas están en [package.json](package.json).
 src/
   app/            Páginas. Cada carpeta es una dirección de la web
     _ui/          Piezas visuales compartidas, y la letra (Figtree, licencia OFL)
-    (app)/        Zona privada: portada, dispositivos y código
+    (app)/        Zona privada: Hoy, Ajustes, dispositivos y código
     entrar/       Login
     alta/         Registrar una passkey con un enlace
     recuperar/    Registrar una passkey con el código de recuperación
@@ -90,13 +92,15 @@ Las flechas van en un solo sentido, y ESLint lo vigila: si una capa importa lo q
 
 ### El recorrido de un cambio
 
-Así funciona hoy cerrar la sesión de otro dispositivo, y así irán los hábitos:
+Esto pasa al marcar un entreno en Hoy:
 
-1. **Pantalla** (`app/(app)/dispositivos/page.tsx`): se genera en el servidor y muestra la lista.
-2. **Botón** (`close-session-button.tsx`): se ejecuta en el navegador y avisa mientras espera.
-3. **Acción** (`dispositivos/actions.ts`): comprueba la sesión, valida los datos y llama a `server/`.
-4. **Servidor** (`server/auth/sessions.ts`): borra la sesión en la base de datos.
-5. **Respuesta**: Next.js vuelve a generar la página con los datos nuevos.
+1. **Pantalla** (`app/(app)/page.tsx`): se genera en el servidor con los hábitos y registros de la semana.
+2. **Toque** (`hoy/use-entries.ts`): el botón y los anillos cambian al momento, sin esperar al servidor.
+3. **Acción** (`hoy/actions.ts`): comprueba la sesión, valida los datos y llama a `server/`.
+4. **Servidor** (`server/agenda/entries.ts`): comprueba que el hábito es tuyo y que el día se puede registrar, y guarda.
+5. **Respuesta**: aparece «Guardado». Si falla, el botón vuelve a como estaba y se avisa.
+
+Los anillos se calculan con las reglas de `domain/`, las mismas en el navegador y en el servidor.
 
 ## Diseño del código
 
@@ -114,7 +118,7 @@ Así funciona hoy cerrar la sesión de otro dispositivo, y así irán los hábit
 |---|---|---|
 | Rápidos | Junto al código, en `src/`, y en `tests/unit/` | Reglas y funciones sueltas |
 | De base de datos | `tests/db/` | Consultas y migraciones en una MariaDB real |
-| De navegador | `tests/e2e/` | La app completa, como la usaría una persona |
+| De navegador | `tests/e2e/` | La app completa, como la usaría una persona, en un viernes de enero de 2027 |
 
 ## Reglas de la agenda
 

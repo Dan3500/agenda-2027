@@ -6,6 +6,7 @@ import {
   holdActions,
   login,
   newLink,
+  openSettings,
   resetCounters,
   syncPasskeys,
   test,
@@ -18,7 +19,7 @@ test("sin sesión, la portada lleva a la pantalla de entrada", async ({ page }) 
   await newLink();
   await page.goto("/");
   await expect(page).toHaveURL("/entrar");
-  await expect(page.getByText("conectado")).toHaveCount(0);
+  await expect(page.getByRole("navigation")).toHaveCount(0);
 });
 
 test("una cookie inventada no sirve", async ({ page, context }) => {
@@ -34,6 +35,7 @@ test("salir y volver a entrar", async ({ page, context }) => {
   await enrolledDevice(page);
   const old = (await context.cookies()).find((c) => c.name === COOKIE)!;
 
+  await openSettings(page);
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL("/entrar");
   expect((await context.cookies()).filter((c) => c.name === COOKIE)).toHaveLength(0);
@@ -65,6 +67,7 @@ test("entra en otro dispositivo con la passkey sincronizada", async ({ page, bro
   await expectConnected(iphone);
 
   // Salir en uno no afecta al otro.
+  await openSettings(iphone);
   await iphone.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(iphone).toHaveURL(/entrar/);
   await page.reload();
@@ -74,6 +77,7 @@ test("entra en otro dispositivo con la passkey sincronizada", async ({ page, bro
 test("al salir, avisa mientras se cierra la sesión", async ({ page }) => {
   await enrolledDevice(page);
   const release = await holdActions(page);
+  await openSettings(page);
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page.getByText("Cerrando…")).toBeVisible();
   await expect(page.getByRole("button", { name: "Cerrando sesión" })).toBeDisabled();
@@ -106,6 +110,7 @@ test("tras 10 intentos hay que esperar", async ({ page, context }) => {
 
 test("repetir una entrada capturada no abre otra sesión", async ({ page, context }) => {
   await enrolledDevice(page);
+  await openSettings(page);
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL("/entrar");
 

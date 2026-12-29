@@ -19,12 +19,14 @@ export type WeekProgress = {
 };
 
 /** El objetivo que valía esa semana. Cambiarlo hoy no altera las semanas pasadas. */
-export function targetFor(targets: readonly Target[], week: Day): number | null {
-  const current = targets
+export function currentTarget<T extends Target>(targets: readonly T[], week: Day): T | null {
+  return targets
     .filter((target) => target.from <= week)
-    .reduce<Target | null>((best, t) => (best && best.from > t.from ? best : t), null);
-  return current?.amount ?? null;
+    .reduce<T | null>((best, t) => (best && best.from > t.from ? best : t), null);
 }
+
+export const targetFor = (targets: readonly Target[], week: Day): number | null =>
+  currentTarget(targets, week)?.amount ?? null;
 
 /**
  * Cuánto se lleva del objetivo en la semana de ese día. Cada semana cuenta por separado:

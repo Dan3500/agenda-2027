@@ -6,7 +6,7 @@ const nonceOf = (policy: string | undefined) => policy?.match(/'nonce-([^']+)'/)
 test("todas las páginas llevan una política de contenido distinta en cada visita", async ({ page }) => {
   await enrolledDevice(page);
   const seen = new Set<string>();
-  const paths = ["/", "/dispositivos", "/codigo", "/recuperar", "/alta", "/alta", "/no-existe"];
+  const paths = ["/", "/ajustes", "/dispositivos", "/codigo", "/recuperar", "/alta", "/alta", "/no-existe"];
   for (const path of paths) {
     const policy = (await page.goto(path))?.headers()["content-security-policy"];
     expect(policy, path).toContain("'strict-dynamic'");

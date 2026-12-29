@@ -8,6 +8,15 @@
   --soft: #6a5876;
   --fill: #f4edf8;
   --danger: #b3003f;
+  --fisico: #b80059;
+  --aprendizaje: #325fcf;
+  --proyectos: #7f0289;
+  --frost: rgb(255 255 255 / 0.82);
+  --aurora:
+    radial-gradient(70% 34% at 100% 42%, #b0329f, transparent),
+    radial-gradient(80% 32% at 0% 68%, #7a3fc4, transparent),
+    radial-gradient(95% 36% at 85% 100%, #d6006c, transparent),
+    linear-gradient(170deg, #2450c8, #325fcf 38%, #5b45c4 70%, #8a2bb0);
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -16,6 +25,15 @@
     --soft: #c5b0d2;
     --fill: #321244;
     --danger: #ff9dbf;
+    --fisico: #ff6bb5;
+    --aprendizaje: #8fb0ff;
+    --proyectos: #cf8df5;
+    --frost: rgb(28 2 43 / 0.62);
+    --aurora:
+      radial-gradient(70% 34% at 100% 42%, #6b1a66, transparent),
+      radial-gradient(80% 32% at 0% 68%, #41207a, transparent),
+      radial-gradient(95% 36% at 85% 100%, #7d0b48, transparent),
+      linear-gradient(170deg, #1a3a9c, #1b2f7d 34%, #1c022b 78%);
   }
 }
 
@@ -26,15 +44,17 @@
   --color-soft: var(--soft);
   --color-fill: var(--fill);
   --color-danger: var(--danger);
-  /* Todos los tonos admiten texto blanco encima. */
-  --background-image-header: linear-gradient(
-    165deg,
-    #2450c8,
-    #325fcf 48%,
-    #6a45c4 74%,
-    #b0329f 91%,
-    #d6006c
-  );
+  --color-fisico: var(--fisico);
+  --color-aprendizaje: var(--aprendizaje);
+  --color-proyectos: var(--proyectos);
+  /* Botones y huecos dentro de un panel de color. */
+  --color-inset: rgb(28 2 43 / 0.2);
+  --color-frost: var(--frost);
+  /* Láminas de cristal: el color del área, translúcido. */
+  --background-image-panel-fisico: linear-gradient(135deg, rgb(214 0 108 / 0.66), rgb(163 20 143 / 0.4));
+  --background-image-panel-aprendizaje: linear-gradient(135deg, rgb(36 80 200 / 0.6), rgb(50 95 207 / 0.34));
+  --background-image-panel-proyectos: linear-gradient(135deg, rgb(91 53 184 / 0.62), rgb(127 2 137 / 0.4));
+  --background-image-aurora: var(--aurora);
   --background-image-action: linear-gradient(100deg, #2450c8, #325fcf 55%, #7a3fc4 85%, #b0329f);
 }
 
@@ -42,5 +62,28 @@
   :focus-visible {
     outline: 3px solid light-dark(#325fcf, #8fb0ff);
     outline-offset: 2px;
+  }
+}
+
+/* Cristal: desenfoca lo que hay detrás y marca un borde de luz arriba. */
+@utility glass {
+  border: 1px solid rgb(255 255 255 / 0.26);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    0 12px 32px rgb(28 2 43 / 0.2);
+  backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* Quien pide menos transparencia en su dispositivo ve los colores sólidos. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --frost: var(--ground);
+  }
+  .glass {
+    background-color: #2450c8;
+    backdrop-filter: none;
+  }
+  .glass.bg-frost {
+    background-color: var(--ground);
   }
 }

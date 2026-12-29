@@ -6,6 +6,7 @@ import {
   holdActions,
   login,
   newLink,
+  openSettings,
   syncPasskeys,
   test,
 } from "./helpers";
@@ -21,6 +22,7 @@ test("cierra la sesión de otro dispositivo sin salir del propio", async ({ page
   await login(other);
   await expectConnected(other);
 
+  await openSettings(page);
   await page.getByRole("link", { name: "Dispositivos conectados" }).click();
   await expect(page.getByRole("listitem")).toHaveCount(2);
   await expect(page.getByText("Este dispositivo", { exact: true })).toHaveCount(1);

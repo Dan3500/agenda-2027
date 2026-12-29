@@ -18,11 +18,50 @@ export const addDays = (day: Day, days: number): Day =>
 export const daysBetween = (from: Day, to: Day): number =>
   (Date.parse(to) - Date.parse(from)) / DAY_MS;
 
+const WEEKDAYS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"];
+const MONTHS = [
+  "enero",
+  "febrero",
+  "marzo",
+  "abril",
+  "mayo",
+  "junio",
+  "julio",
+  "agosto",
+  "septiembre",
+  "octubre",
+  "noviembre",
+  "diciembre",
+];
+
 /** De 0 (lunes) a 6 (domingo). */
 const weekday = (day: Day): number => (new Date(day).getUTCDay() + 6) % 7;
 
 /** El lunes de su semana, que es lo que identifica a la semana. */
 export const weekOf = (day: Day): Day => addDays(day, -weekday(day));
+
+/** Los siete días de la semana que empieza ese lunes. */
+export const daysOfWeek = (monday: Day): Day[] =>
+  Array.from({ length: 7 }, (_, index) => addDays(monday, index));
+
+export const weekdayName = (day: Day): string => WEEKDAYS[weekday(day)]!;
+
+/** «viernes, 1 de enero» */
+export const longDay = (day: Day): string =>
+  `${weekdayName(day)}, ${Number(day.slice(8))} de ${MONTHS[Number(day.slice(5, 7)) - 1]}`;
+
+/**
+ * La semana que hay que enseñar. Lo pedido puede venir de la dirección de la web: si no es
+ * una fecha, o cae fuera de lo que se puede registrar, se ajusta.
+ */
+export function weekToShow(requested: string | undefined, today: Day): Day {
+  const first = weekOf(FIRST_DAY);
+  const last = today < FIRST_DAY ? first : weekOf(today);
+  const valid = requested && /^\d{4}-\d{2}-\d{2}$/.test(requested) && !isNaN(Date.parse(requested));
+  if (!valid) return last;
+  const week = weekOf(requested);
+  return week < first ? first : week > last ? last : week;
+}
 
 export const monthOf = (day: Day): Month => day.slice(0, 7);
 

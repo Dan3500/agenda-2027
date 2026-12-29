@@ -1,19 +1,19 @@
 import { expect } from "@playwright/test";
-import { addAuthenticator, newLink, register, test } from "./helpers";
+import { addAuthenticator, expectConnected, newLink, register, test } from "./helpers";
 
 test("registra la passkey y deja el dispositivo conectado", async ({ page, context }) => {
   const link = await newLink();
   await addAuthenticator(page);
   await page.goto(link);
   await register(page);
-  await expect(page.getByText("Este dispositivo está conectado.")).toBeVisible();
+  await expectConnected(page);
 
   const cookie = (await context.cookies()).find((c) => c.name === "__Host-agenda_session");
   expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax" });
   expect((cookie!.expires - Date.now() / 1000) / 86_400).toBeGreaterThan(399);
 
   await page.reload();
-  await expect(page.getByText("Este dispositivo está conectado.")).toBeVisible();
+  await expectConnected(page);
 });
 
 test("el enlace no sirve dos veces", async ({ page, browser }) => {
@@ -21,7 +21,7 @@ test("el enlace no sirve dos veces", async ({ page, browser }) => {
   await addAuthenticator(page);
   await page.goto(link);
   await register(page);
-  await expect(page.getByText("Este dispositivo está conectado.")).toBeVisible();
+  await expectConnected(page);
 
   const other = await (await browser.newContext()).newPage();
   await addAuthenticator(other);

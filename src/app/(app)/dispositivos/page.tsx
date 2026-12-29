@@ -14,7 +14,7 @@ export default async function DevicesPage() {
   const devices = await listSessions(getDb(), current.userId, now);
 
   return (
-    <Screen title="Dispositivos" back>
+    <Screen title="Dispositivos" back="/ajustes">
       <p className="text-soft">
         Si no reconoces alguno o lo has perdido, cierra su sesión.
       </p>

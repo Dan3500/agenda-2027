@@ -1,5 +1,6 @@
 import { expect, test as base, type CDPSession, type Page } from "@playwright/test";
 import { createConnection } from "mysql2/promise";
+import { loadInitialData } from "../../src/server/agenda/initial-data";
 import { createEnrollment } from "../../src/server/auth/enrollment";
 import { migratedDatabase } from "../db/test-db";
 
@@ -18,10 +19,14 @@ export const test = base.extend<{ cspGuard: void }>({
   ],
 });
 
-/** Vacía la base de datos y devuelve un enlace de alta. */
+/** La hora del servidor de pruebas: ver reloj.mjs. */
+const serverNow = () => new Date(Date.now() + Number(process.env.E2E_CLOCK_OFFSET));
+
+/** Vacía la base de datos, carga los hábitos iniciales y devuelve un enlace de alta. */
 export async function newLink() {
   const { pool, db } = await migratedDatabase(process.env.E2E_DATABASE_URL);
-  const { token } = await createEnrollment(db, { name: "Daniel", now: new Date() });
+  const { token } = await createEnrollment(db, { name: "Daniel", now: serverNow() });
+  await loadInitialData(db);
   await pool.end();
   return `/alta#${token}`;
 }
@@ -76,8 +81,10 @@ export const register = (page: Page) =>
 export const login = (page: Page) => page.getByRole("button", { name: "Entrar" }).click();
 
 export async function expectConnected(page: Page) {
-  await expect(page.getByText("Este dispositivo está conectado.")).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Pantallas" })).toBeVisible();
 }
+
+export const openSettings = (page: Page) => page.getByRole("link", { name: "Ajustes" }).click();
 
 /** Da de alta un dispositivo nuevo y lo deja conectado. */
 export async function enrolledDevice(page: Page) {
