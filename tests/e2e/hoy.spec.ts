@@ -99,3 +99,16 @@ test("al volver a la app aparece lo registrado en otro dispositivo", async ({ pa
   await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
   await expect(button(page, "Cardio")).toHaveAttribute("aria-pressed", "true");
 });
+
+test("el fondo cubre la página entera, también detrás de las barras de Safari", async ({ page }) => {
+  await enrolledDevice(page);
+  const { background, content } = await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const { top, height } = document.querySelector(".bg-aurora")!.getBoundingClientRect();
+    return {
+      background: [Math.round(top + window.scrollY), Math.round(height)],
+      content: [0, document.documentElement.scrollHeight],
+    };
+  });
+  expect(background).toEqual(content);
+});

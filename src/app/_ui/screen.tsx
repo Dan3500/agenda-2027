@@ -1,9 +1,12 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-/** Fondo fijo con la paleta: los recuadros de cristal pasan por encima al deslizar. */
+/**
+ * Fondo con la paleta, tan alto como la página. No es fijo porque Safari no pinta lo fijo
+ * detrás de sus barras. Su contenedor debe ser `relative`.
+ */
 export function Aurora() {
-  return <div aria-hidden="true" className="fixed inset-0 -z-10 bg-aurora" />;
+  return <div aria-hidden="true" className="absolute inset-0 -z-10 bg-aurora" />;
 }
 
 type Props = {
@@ -18,7 +21,7 @@ type Props = {
 /** Pantalla de la zona privada: título y contenido en un recuadro de cristal. */
 export function Screen({ title, back, bare = false, children }: Props) {
   return (
-    <main className="min-h-dvh pb-28">
+    <main className="relative min-h-lvh pb-28">
       <Aurora />
       <header className="text-white">
         <div className="mx-auto max-w-md px-5 pt-4 pb-5">
