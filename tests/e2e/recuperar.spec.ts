@@ -1,5 +1,13 @@
 import { expect, type Page } from "@playwright/test";
-import { addAuthenticator, enrolledDevice, expectConnected, login, newLink, test } from "./helpers";
+import {
+  addAuthenticator,
+  enrolledDevice,
+  expectConnected,
+  login,
+  newLink,
+  openSettings,
+  test,
+} from "./helpers";
 
 async function createCode(page: Page) {
   await page.goto("/codigo");
@@ -25,6 +33,7 @@ test("con el código se entra desde un dispositivo nuevo, una sola vez", async (
   await expectConnected(replacement);
   // Avisa de que ya no hay código, y la passkey nueva sirve para entrar.
   await expect(replacement.getByText("Crea tu código de recuperación")).toBeVisible();
+  await openSettings(replacement);
   await replacement.getByRole("button", { name: "Cerrar sesión" }).click();
   await login(replacement);
   await expectConnected(replacement);

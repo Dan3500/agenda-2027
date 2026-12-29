@@ -5,8 +5,10 @@ import {
   canLogOn,
   dayInMadrid,
   daysBetween,
+  longDay,
   weekendOf,
   weekOf,
+  weekToShow,
 } from "./dates";
 
 describe("día en Madrid", () => {
@@ -71,4 +73,22 @@ it.each([
   ["2027-03", false],
 ])("el 10 de febrero, apuntar el dinero de %s: %s", (month, allowed) => {
   expect(canLogMonth(month, "2027-02-10")).toBe(allowed);
+});
+
+it("escribe el día con palabras", () => {
+  expect(longDay("2027-01-01")).toBe("viernes, 1 de enero");
+  expect(longDay("2027-12-26")).toBe("domingo, 26 de diciembre");
+});
+
+it.each([
+  [undefined, "2027-02-10", "2027-02-08"],
+  ["2027-01-20", "2027-02-10", "2027-01-18"],
+  ["2027-03-01", "2027-02-10", "2027-02-08"], // El futuro no se enseña.
+  ["2020-01-01", "2027-02-10", "2026-12-28"],
+  ["2027-13-45", "2027-02-10", "2027-02-08"],
+  ["<script>", "2027-02-10", "2027-02-08"],
+  [undefined, "2026-12-29", "2026-12-28"],
+  [undefined, "2026-12-20", "2026-12-28"], // Antes de empezar, la primera semana.
+])("si piden %s el %s, enseña la semana del %s", (requested, today, week) => {
+  expect(weekToShow(requested, today)).toBe(week);
 });

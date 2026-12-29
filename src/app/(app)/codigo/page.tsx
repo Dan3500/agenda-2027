@@ -8,7 +8,7 @@ export default async function CodePage() {
   const { userId } = await requirePageSession();
   const hasCode = await hasRecoveryCode(getDb(), userId);
   return (
-    <Screen title="Código de recuperación" back>
+    <Screen title="Código de recuperación" back="/ajustes">
       <p className="text-soft">
         Sirve para entrar una vez si pierdes todas tus passkeys. Guárdalo en tu gestor de
         contraseñas o en papel.

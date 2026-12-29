@@ -1,35 +1,35 @@
 import Link from "next/link";
+import { dayInMadrid, weekToShow } from "@/domain/dates";
+import { loadWeek } from "@/server/agenda/entries";
 import { hasRecoveryCode } from "@/server/auth/recovery";
 import { requirePageSession } from "@/server/auth/session-cookie";
 import { getDb } from "@/server/db/client";
-import { Screen } from "../_ui/screen";
-import { secondaryButton } from "../_ui/styles";
-import { logout } from "./actions";
-import { CloseSessionButton } from "./close-session-button";
+import { textLink } from "../_ui/styles";
+import { Today } from "./hoy/today";
 
-export default async function HomePage() {
+type Props = { searchParams: Promise<{ semana?: string | string[] }> };
+
+export default async function HomePage({ searchParams }: Props) {
   const { userId } = await requirePageSession();
-  const hasCode = await hasRecoveryCode(getDb(), userId);
+  const { semana } = await searchParams;
+  const today = dayInMadrid(new Date());
+  const week = weekToShow(typeof semana === "string" ? semana : undefined, today);
+  const db = getDb();
+  const [{ habits, entries }, hasCode] = await Promise.all([
+    loadWeek(db, userId, week),
+    hasRecoveryCode(db, userId),
+  ]);
   return (
-    <Screen title="Agenda 2027">
-      <p className="text-soft">
-        Este dispositivo está conectado. La pantalla Hoy llegará pronto.
-      </p>
-      <Link
-        href="/dispositivos"
-        className={`${secondaryButton} mt-6`}
-      >
-        Dispositivos conectados
-      </Link>
-      <Link
-        href="/codigo"
-        className={`${secondaryButton} mt-3`}
-      >
-        {hasCode ? "Código de recuperación" : "Crea tu código de recuperación"}
-      </Link>
-      <form action={logout}>
-        <CloseSessionButton className="mt-3 w-full" />
-      </form>
-    </Screen>
+    <main className="min-h-dvh pb-28">
+      {/* La clave reinicia la pantalla al cambiar de semana o de día. */}
+      <Today key={`${week} ${today}`} today={today} week={week} habits={habits} entries={entries} />
+      {!hasCode && (
+        <p className="mx-auto max-w-md px-5 pt-4 text-white">
+          <Link href="/codigo" className={textLink}>
+            Crea tu código de recuperación
+          </Link>
+        </p>
+      )}
+    </main>
   );
 }
