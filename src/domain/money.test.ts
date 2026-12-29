@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { expectedSavings, monthSpending } from "./money";
+import { difference, expectedSavings, formatAmount, formatEuros, monthSpending, parseAmount } from "./money";
 
 it.each([
   ["2027-01", 2200],
@@ -15,4 +15,31 @@ it.each([
   [[0.1, 0.2, 399.71], { spent: 400.01, left: -0.01, over: true }],
 ])("con un máximo de 400 € y gastos %j", (amounts, expected) => {
   expect(monthSpending(amounts, 400)).toEqual(expected);
+});
+
+it.each([
+  ["12", 12],
+  ["12,5", 12.5],
+  ["12.50", 12.5],
+  [" 1.234,50 € ", 1234.5],
+  ["2.000", 2000],
+  ["1.234.567", 1234567],
+  ["70,", 70],
+  ["0", 0],
+])("entiende «%s»", (text, expected) => {
+  expect(parseAmount(text)).toBe(expected);
+});
+
+it.each(["", "abc", "-5", "1,234", "12,5,0", "1.2.3", "1e3", ",5"])("no acepta «%s»", (text) => {
+  expect(parseAmount(text)).toBeNull();
+});
+
+it("escribe los euros como en España", () => {
+  expect(formatEuros(3000)).toBe("3.000\u00a0€");
+  expect(formatEuros(124.5)).toBe("124,50\u00a0€");
+  expect(formatAmount(79.9)).toBe("79,9");
+});
+
+it("resta sin errores de decimales", () => {
+  expect(difference(0.3, 0.1)).toBe(0.2);
 });

@@ -15,7 +15,7 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Login con passkey, sesiones, dispositivos y código de recuperación | Hecho |
 | Reglas, tablas y datos iniciales de la agenda | Hecho |
 | Pantalla Hoy: entrenos, comida y minutos | Hecho |
-| Hoy: peso, gastos y ahorro | Pendiente |
+| Hoy: peso, gastos, ahorro y ETF | Hecho |
 | Pantallas Semana y Año, y editar metas y hábitos en Ajustes | Pendiente |
 
 Se puede registrar desde el 1 de enero de 2027.
@@ -62,7 +62,7 @@ src/
   proxy.ts        Política de contenido de cada página
   domain/         Reglas de la agenda, sin web ni base de datos
   server/
-    agenda/       Metas, hábitos y registros
+    agenda/       Metas, hábitos, registros y dinero
     auth/         Passkeys, sesiones y límite de intentos
     db/           Tablas y conexión
 drizzle/          Migraciones: los cambios de la base de datos, en SQL
@@ -130,8 +130,9 @@ Están en `src/domain/`:
 - Un objetivo vale desde un lunes. Cambiarlo no altera las semanas pasadas.
 - No hay rachas: fallar un día no resta.
 - La nutrición se valora cada día: perfecta, moderada, descuidada o pésima. La semana se cumple con 6 días perfectos y el otro, al menos, moderado.
-- Hay un peso por fin de semana.
-- El ahorro se apunta una vez al mes, desde que cobras. El objetivo sube 200 € cada mes desde el saldo inicial.
+- Hay un peso por fin de semana, y se compara con el anterior.
+- El ahorro se apunta una vez al mes, desde que cobras. El objetivo sube 200 € cada mes desde el saldo inicial, que se escribe en la app.
+- Del ETF se apunta lo aportado cada mes, y se suma lo del año.
 - Los gastos se apuntan uno a uno y se comparan con un máximo de 400 € al mes.
 
 ## Qué pasa al abrir la web
