@@ -1,0 +1,71 @@
+import { expect, type CDPSession, type Page } from "@playwright/test";
+import { createConnection } from "mysql2/promise";
+import { createEnrollment } from "../../src/server/auth/enrollment";
+import { migratedDatabase } from "../db/test-db";
+
+/** Vacía la base de datos y devuelve un enlace de alta. */
+export async function newLink() {
+  const { pool, db } = await migratedDatabase(process.env.E2E_DATABASE_URL);
+  const { token } = await createEnrollment(db, { name: "Daniel", now: new Date() });
+  await pool.end();
+  return `/alta#${token}`;
+}
+
+export type Authenticator = { cdp: CDPSession; authenticatorId: string };
+
+/** Simula Face ID o Touch ID. Con isUserVerified=false, la verificación falla. */
+export async function addAuthenticator(
+  page: Page,
+  { isUserVerified = true } = {},
+): Promise<Authenticator> {
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send("WebAuthn.enable");
+  const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", {
+    options: {
+      protocol: "ctap2",
+      transport: "internal",
+      hasResidentKey: true,
+      hasUserVerification: true,
+      isUserVerified,
+    },
+  });
+  return { cdp, authenticatorId };
+}
+
+/** Copia las passkeys de un dispositivo a otro, como hace el Llavero de iCloud. */
+export async function syncPasskeys(from: Authenticator, to: Authenticator) {
+  const { credentials } = await from.cdp.send("WebAuthn.getCredentials", {
+    authenticatorId: from.authenticatorId,
+  });
+  for (const credential of credentials) {
+    await to.cdp.send("WebAuthn.addCredential", {
+      authenticatorId: to.authenticatorId,
+      credential,
+    });
+  }
+}
+
+export const register = (page: Page) =>
+  page.getByRole("button", { name: "Crear passkey" }).click();
+export const login = (page: Page) => page.getByRole("button", { name: "Entrar" }).click();
+
+export async function expectConnected(page: Page) {
+  await expect(page.getByText("Este dispositivo está conectado.")).toBeVisible();
+}
+
+/** Da de alta un dispositivo nuevo y lo deja conectado. */
+export async function enrolledDevice(page: Page) {
+  const link = await newLink();
+  const authenticator = await addAuthenticator(page);
+  await page.goto(link);
+  await register(page);
+  await expectConnected(page);
+  return authenticator;
+}
+
+/** Las passkeys de Apple no llevan contador: así se prueba sin esa protección añadida. */
+export async function resetCounters() {
+  const connection = await createConnection(process.env.E2E_DATABASE_URL!);
+  await connection.query("UPDATE passkeys SET counter = 0");
+  await connection.end();
+}

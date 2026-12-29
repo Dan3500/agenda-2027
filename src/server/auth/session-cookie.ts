@@ -1,4 +1,5 @@
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { getDb } from "../db/client";
 import { findSession, SESSION_DAYS, type Session } from "./sessions";
 
@@ -30,10 +31,15 @@ export async function clearSessionCookie(): Promise<void> {
   });
 }
 
-/** Para páginas: comprueba la sesión sin tocar la cookie. */
+/** Comprueba la sesión sin tocar la cookie. */
 export async function getSession(): Promise<Session | null> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
   return token ? findSession(getDb(), token, new Date()) : null;
+}
+
+/** Para cada página privada: sin sesión, lleva a la pantalla de entrada. */
+export async function requirePageSession(): Promise<Session> {
+  return (await getSession()) ?? redirect("/entrar");
 }
 
 /**
