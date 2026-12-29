@@ -13,7 +13,7 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Publicación automática y base de datos | Hecho |
 | Backup diario cifrado | Hecho |
 | Login con passkey, sesiones, dispositivos y código de recuperación | Hecho |
-| Reglas de fechas y objetivos | Hecho |
+| Reglas, tablas y datos iniciales de la agenda | Hecho |
 | Pantallas Hoy, Semana, Año y Ajustes | Pendiente |
 
 Todavía no se pueden registrar hábitos: lo construido hasta ahora es la base segura sobre la que irán.
@@ -59,6 +59,7 @@ src/
   proxy.ts        Política de contenido de cada página
   domain/         Reglas de la agenda, sin web ni base de datos
   server/
+    agenda/       Metas, hábitos y registros
     auth/         Passkeys, sesiones y límite de intentos
     db/           Tablas y conexión
 drizzle/          Migraciones: los cambios de la base de datos, en SQL
@@ -123,8 +124,10 @@ Están en `src/domain/`:
 - El objetivo semanal puede ser de veces («4 días») o de cantidad («90 minutos»).
 - Un objetivo vale desde un lunes. Cambiarlo no altera las semanas pasadas.
 - No hay rachas: fallar un día no resta.
+- La nutrición se valora cada día: perfecta, moderada, descuidada o pésima. La semana se cumple con 6 días perfectos y el otro, al menos, moderado.
 - Hay un peso por fin de semana.
-- El ahorro de un mes se puede cerrar desde su último día.
+- El ahorro se apunta una vez al mes, desde que cobras. El objetivo sube 200 € cada mes desde el saldo inicial.
+- Los gastos se apuntan uno a uno y se comparan con un máximo de 400 € al mes.
 
 ## Qué pasa al abrir la web
 
@@ -169,8 +172,16 @@ Los errores internos se registran en el servidor y nunca se muestran al usuario.
 | `enrollment_tokens` | Enlaces de alta pendientes |
 | `auth_challenges` | Retos pendientes |
 | `auth_attempts` | Intentos recientes, para aplicar el límite |
+| `goals` | Metas del año, con su área |
+| `milestones` | Hitos de una meta, con fecha y estado |
+| `habits` | Hábitos de cada meta |
+| `habit_targets` | Objetivo semanal de un hábito, desde un lunes |
+| `entries` | Registro diario de un hábito, uno por día |
+| `metrics` | Peso, ahorro e inversión, un valor por periodo |
+| `expenses` | Cada gasto |
+| `weekly_reviews` | Revisión de cada domingo |
 
-Las tablas de metas, hábitos y registros llegarán con la pantalla Hoy.
+Un hábito o una meta con registros no se puede borrar: se archiva. Así no se pierde lo hecho.
 
 ## Backup
 
@@ -214,13 +225,15 @@ La app queda en http://localhost:3000. Para entrar en ella, crea un enlace con `
 | `npm run build` y `npm run test:e2e` | Compila y prueba la app en un navegador |
 | `npm run db:generate` | Crea una migración a partir de `schema.ts` |
 | `npm run db:migrate` | Aplica las migraciones en local |
+| `npm run datos` | Carga las metas y los hábitos iniciales en local |
 
-Estos dos **actúan sobre la web real** y necesitan acceso SSH a Hostinger:
+Estos **actúan sobre la web real** y necesitan acceso SSH a Hostinger:
 
 | Comando | Qué hace |
 |---|---|
 | `npm run db:migrate:produccion` | Muestra lo pendiente, pide confirmación, hace un backup y migra |
 | `npm run enlace:produccion` | Crea un enlace para dar de alta una passkey |
+| `npm run datos:produccion` | Carga las metas y los hábitos iniciales, si aún no hay |
 
 La primera vez que se ejecutan las pruebas en navegador hay que instalarlo con `npx playwright install --only-shell chromium`.
 
