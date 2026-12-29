@@ -2,6 +2,7 @@
 
 import { startAuthentication } from "@simplewebauthn/browser";
 import { useState } from "react";
+import { primaryButton } from "../../_ui/styles";
 import { createCode, startCode } from "./actions";
 
 export function CodeForm({ hasCode }: { hasCode: boolean }) {
@@ -43,7 +44,7 @@ export function CodeForm({ hasCode }: { hasCode: boolean }) {
         </p>
       )}
       {code && (
-        <div className="mt-6 rounded-xl border border-neutral-300 p-4 dark:border-neutral-700">
+        <div className="mt-6 rounded-3xl bg-fill p-4">
           <p className="font-medium">Guárdalo ahora: no se volverá a mostrar.</p>
           <p data-testid="code" className="mt-3 font-mono text-lg break-words select-all">
             {code}
@@ -54,7 +55,7 @@ export function CodeForm({ hasCode }: { hasCode: boolean }) {
         type="button"
         onClick={code ? copy : create}
         disabled={pending}
-        className="mt-6 min-h-12 w-full rounded-xl bg-neutral-900 px-4 font-medium text-white disabled:opacity-60 dark:bg-white dark:text-neutral-900"
+        className={`${primaryButton} mt-6`}
       >
         {pending ? "Esperando…" : code ? "Copiar" : hasCode ? "Crear otro código" : "Crear código"}
       </button>

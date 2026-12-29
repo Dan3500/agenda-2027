@@ -51,6 +51,7 @@ Las versiones exactas están en [package.json](package.json).
 ```text
 src/
   app/            Páginas. Cada carpeta es una dirección de la web
+    _ui/          Piezas visuales compartidas, y la letra (Figtree, licencia OFL)
     (app)/        Zona privada: portada, dispositivos y código
     entrar/       Login
     alta/         Registrar una passkey con un enlace

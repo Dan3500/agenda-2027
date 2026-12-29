@@ -1,6 +1,7 @@
 "use client";
 
 import { useFormStatus } from "react-dom";
+import { secondaryButton } from "../_ui/styles";
 
 /** Botón de un formulario que cierra una sesión: avisa mientras el servidor responde. */
 export function CloseSessionButton({ device, className }: { device?: string; className: string }) {
@@ -11,7 +12,7 @@ export function CloseSessionButton({ device, className }: { device?: string; cla
       type="submit"
       disabled={pending}
       aria-label={`${pending ? "Cerrando" : "Cerrar"} sesión${suffix}`}
-      className={`rounded-xl border border-neutral-300 px-4 font-medium active:bg-neutral-200 disabled:opacity-60 dark:border-neutral-700 dark:active:bg-neutral-800 ${className}`}
+      className={`${secondaryButton} ${className}`}
     >
       {pending ? "Cerrando…" : "Cerrar sesión"}
     </button>
