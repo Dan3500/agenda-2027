@@ -1,5 +1,5 @@
-import { AREAS, type RingArea } from "./areas";
-import { RingArc } from "./ring";
+import { AREAS, type RingArea } from "../../_ui/areas";
+import { RingArc } from "../../_ui/ring";
 
 const SIZE = 148;
 const STEP = 36;

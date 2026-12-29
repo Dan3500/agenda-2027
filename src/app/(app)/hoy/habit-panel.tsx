@@ -2,8 +2,8 @@ import type { ReactNode } from "react";
 import type { Day } from "@/domain/dates";
 import { habitWeek, type Habit, type HabitEntry } from "@/domain/progress";
 import { RATINGS } from "@/domain/ratings";
-import { AREAS, type RingArea } from "./areas";
-import { Ring } from "./ring";
+import { AREAS, type RingArea } from "../../_ui/areas";
+import { Ring } from "../../_ui/ring";
 
 const FOCUS = "focus-visible:outline-white disabled:opacity-60";
 

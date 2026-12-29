@@ -17,7 +17,8 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Pantalla Hoy: entrenos, comida y minutos | Hecho |
 | Hoy: peso, gastos, ahorro y ETF | Hecho |
 | Instalable en la pantalla de inicio | Hecho |
-| Pantallas Semana y Año, y editar metas y hábitos en Ajustes | Pendiente |
+| Calendario: mes y año | Hecho |
+| Pantalla Semana, y editar metas y hábitos en Ajustes | Pendiente |
 
 Se puede registrar desde el lunes 28 de diciembre de 2026.
 
@@ -54,8 +55,8 @@ Las versiones exactas están en [package.json](package.json).
 ```text
 src/
   app/            Páginas. Cada carpeta es una dirección de la web
-    _ui/          Piezas visuales compartidas, y la letra (Figtree, licencia OFL)
-    (app)/        Zona privada: Hoy, Ajustes, dispositivos y código
+    _ui/          Piezas visuales compartidas: anillos, colores de cada área y la letra (Figtree, licencia OFL)
+    (app)/        Zona privada: Hoy, calendario, Ajustes, dispositivos y código
     entrar/       Login
     alta/         Registrar una passkey con un enlace
     recuperar/    Registrar una passkey con el código de recuperación

@@ -1,44 +1,38 @@
-import Link from "next/link";
-import { dayInMadrid, weekToShow } from "@/domain/dates";
+import { canLogOn, dayInMadrid, daysOfWeek, weekOf, weekToShow } from "@/domain/dates";
 import { loadWeek } from "@/server/agenda/entries";
 import { loadFigures } from "@/server/agenda/money";
-import { hasRecoveryCode } from "@/server/auth/recovery";
 import { requirePageSession } from "@/server/auth/session-cookie";
 import { getDb } from "@/server/db/client";
-import { textLink } from "../_ui/styles";
 import { Today } from "./hoy/today";
 
-type Props = { searchParams: Promise<{ semana?: string | string[] }> };
+type Props = { searchParams: Promise<{ semana?: string | string[]; dia?: string | string[] }> };
 
 export default async function HomePage({ searchParams }: Props) {
   const { userId } = await requirePageSession();
-  const { semana } = await searchParams;
+  const { semana, dia } = await searchParams;
   const today = dayInMadrid(new Date());
-  const week = weekToShow(typeof semana === "string" ? semana : undefined, today);
+  const requested = [dia, semana].find((value) => typeof value === "string");
+  const week = weekToShow(requested, today);
+  // `dia` lleva a un día concreto. Si no vale, se elige hoy o el lunes de esa semana.
+  const chosen = typeof dia === "string" && daysOfWeek(week).includes(dia) && canLogOn(dia, today);
+  const day = chosen ? dia : weekOf(today) === week ? today : week;
   const db = getDb();
-  const [{ habits, entries }, figures, hasCode] = await Promise.all([
+  const [{ habits, entries }, figures] = await Promise.all([
     loadWeek(db, userId, week),
     loadFigures(db, userId, week),
-    hasRecoveryCode(db, userId),
   ]);
   return (
     <main className="relative min-h-lvh pt-(--safe-top) pb-[calc(7rem+var(--safe-bottom))]">
-      {/* La clave reinicia la pantalla al cambiar de semana o de día. */}
+      {/* La clave reinicia la pantalla al ir a otra semana o si cambia el día. */}
       <Today
-        key={`${week} ${today}`}
+        key={`${day} ${today}`}
         today={today}
         week={week}
+        initialDay={day}
         habits={habits}
         entries={entries}
         figures={figures}
       />
-      {!hasCode && (
-        <p className="mx-auto max-w-md px-5 pt-4 text-white">
-          <Link href="/codigo" className={textLink}>
-            Crea tu código de recuperación
-          </Link>
-        </p>
-      )}
     </main>
   );
 }

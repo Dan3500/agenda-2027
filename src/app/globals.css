@@ -16,6 +16,10 @@
   --proyectos: #7f0289;
   --frost: rgb(255 255 255 / 0.82);
   --sky: #2450c8;
+  /* Días del año con una, dos o tres áreas. */
+  --level-1: #ffc08a;
+  --level-2: #d6006c;
+  --level-3: #4a1391;
   --aurora:
     radial-gradient(70% 34% at 100% 42%, #b0329f, transparent),
     radial-gradient(80% 32% at 0% 68%, #7a3fc4, transparent),
@@ -35,6 +39,9 @@
     --proyectos: #cf8df5;
     --frost: rgb(28 2 43 / 0.62);
     --sky: #1a3a9c;
+    --level-1: #5d2f9c;
+    --level-2: #ff6bb5;
+    --level-3: #ffc463;
     --aurora:
       radial-gradient(70% 34% at 100% 42%, #6b1a66, transparent),
       radial-gradient(80% 32% at 0% 68%, #41207a, transparent),
@@ -66,6 +73,9 @@
   /* Botones y huecos dentro de un panel de color. */
   --color-inset: rgb(28 2 43 / 0.2);
   --color-frost: var(--frost);
+  --color-level-1: var(--level-1);
+  --color-level-2: var(--level-2);
+  --color-level-3: var(--level-3);
   /* Láminas de cristal: el color del área, translúcido. */
   --background-image-panel-fisico: linear-gradient(135deg, rgb(214 0 108 / 0.88), rgb(163 20 143 / 0.72));
   --background-image-panel-aprendizaje: linear-gradient(135deg, rgb(36 80 200 / 0.88), rgb(79 82 198 / 0.72));
