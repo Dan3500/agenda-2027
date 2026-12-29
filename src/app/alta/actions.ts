@@ -3,13 +3,15 @@
 import type { RegistrationResponseJSON } from "@simplewebauthn/server";
 import { headers } from "next/headers";
 import { z } from "zod";
+import { clientIp } from "@/server/auth/client-ip";
 import { deviceName } from "@/server/auth/device-name";
+import { registerAttempt } from "@/server/auth/rate-limit";
 import { finishPasskeyRegistration, startPasskeyRegistration } from "@/server/auth/registration";
 import { getRelyingParty } from "@/server/auth/relying-party";
 import { setSessionCookie } from "@/server/auth/session-cookie";
 import { getDb } from "@/server/db/client";
 
-// Única acción sin sesión junto con el login: la autoriza el enlace de un solo uso.
+// Sin sesión: la autoriza el enlace de un solo uso.
 const tokenSchema = z.string().regex(/^[\w-]{43}$/);
 const base64url = z.string().regex(/^[\w-]+$/).max(20_000);
 const responseSchema = z.object({
@@ -30,12 +32,12 @@ const INVALID_LINK = "El enlace no es válido, ha caducado o ya se ha usado.";
 export async function startEnrollment(token: unknown) {
   const parsed = tokenSchema.safeParse(token);
   if (!parsed.success) return { ok: false as const, message: INVALID_LINK };
-  const options = await startPasskeyRegistration(
-    getDb(),
-    getRelyingParty(),
-    parsed.data,
-    new Date(),
-  );
+  const db = getDb();
+  const now = new Date();
+  if (!(await registerAttempt(db, "register", clientIp(await headers()), now))) {
+    return { ok: false as const, message: "Demasiados intentos. Espera 15 minutos." };
+  }
+  const options = await startPasskeyRegistration(db, getRelyingParty(), parsed.data, now);
   return options
     ? { ok: true as const, options }
     : { ok: false as const, message: INVALID_LINK };

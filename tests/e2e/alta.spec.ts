@@ -1,30 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { createEnrollment } from "../../src/server/auth/enrollment";
-import { migratedDatabase } from "../db/test-db";
-
-async function newLink() {
-  const { pool, db } = await migratedDatabase(process.env.E2E_DATABASE_URL);
-  const { token } = await createEnrollment(db, { name: "Daniel", now: new Date() });
-  await pool.end();
-  return `/alta#${token}`;
-}
-
-/** Simula Face ID o Touch ID. Con isUserVerified=false, la verificación falla. */
-async function addAuthenticator(page: Page, { isUserVerified = true } = {}) {
-  const cdp = await page.context().newCDPSession(page);
-  await cdp.send("WebAuthn.enable");
-  await cdp.send("WebAuthn.addVirtualAuthenticator", {
-    options: {
-      protocol: "ctap2",
-      transport: "internal",
-      hasResidentKey: true,
-      hasUserVerification: true,
-      isUserVerified,
-    },
-  });
-}
-
-const register = (page: Page) => page.getByRole("button", { name: "Crear passkey" }).click();
+import { expect, test } from "@playwright/test";
+import { addAuthenticator, newLink, register } from "./helpers";
 
 test("registra la passkey y deja el dispositivo conectado", async ({ page, context }) => {
   const link = await newLink();
@@ -74,13 +49,4 @@ test("si falla Face ID no se crea la sesión y se puede reintentar", async ({ pa
   });
   expect(await context.cookies()).toHaveLength(0);
   await expect(page.getByRole("button", { name: "Crear passkey" })).toBeEnabled();
-});
-
-test("una cookie inventada no conecta el dispositivo", async ({ page, context }) => {
-  await newLink();
-  await context.addCookies([
-    { name: "__Host-agenda_session", value: "falsa", url: "https://localhost:3100", secure: true },
-  ]);
-  await page.goto("/");
-  await expect(page.getByText("En construcción.")).toBeVisible();
 });
