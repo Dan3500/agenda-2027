@@ -1,5 +1,6 @@
 "use client";
 
+import { primaryButton } from "../_ui/styles";
 import { useRegistration } from "./use-registration";
 
 export function EnrollmentForm() {
@@ -13,11 +14,11 @@ export function EnrollmentForm() {
         type="button"
         onClick={start}
         disabled={pending}
-        className="mt-6 min-h-12 w-full rounded-xl bg-neutral-900 px-4 font-medium text-white disabled:opacity-60 dark:bg-white dark:text-neutral-900"
+        className={`${primaryButton} mt-6`}
       >
         {pending ? "Esperando…" : "Crear passkey"}
       </button>
-      <p role="alert" className="mt-4 min-h-6 text-red-700 dark:text-red-400">
+      <p role="alert" className="mt-4 min-h-6 text-danger">
         {message}
       </p>
     </>

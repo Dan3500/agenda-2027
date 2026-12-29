@@ -1,1 +1,46 @@
 @import "tailwindcss";
+
+/* Paleta de la app. En claro y en oscuro, según el ajuste del dispositivo. */
+:root {
+  color-scheme: light dark;
+  --ground: #ffffff;
+  --ink: #2a0d39;
+  --soft: #6a5876;
+  --fill: #f4edf8;
+  --danger: #b3003f;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #1c022b;
+    --ink: #fbf3ff;
+    --soft: #c5b0d2;
+    --fill: #321244;
+    --danger: #ff9dbf;
+  }
+}
+
+@theme inline {
+  --font-sans: var(--font-figtree), system-ui, sans-serif;
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-fill: var(--fill);
+  --color-danger: var(--danger);
+  /* Todos los tonos admiten texto blanco encima. */
+  --background-image-header: linear-gradient(
+    165deg,
+    #2450c8,
+    #325fcf 48%,
+    #6a45c4 74%,
+    #b0329f 91%,
+    #d6006c
+  );
+  --background-image-action: linear-gradient(100deg, #2450c8, #325fcf 55%, #7a3fc4 85%, #b0329f);
+}
+
+@layer base {
+  :focus-visible {
+    outline: 3px solid light-dark(#325fcf, #8fb0ff);
+    outline-offset: 2px;
+  }
+}
