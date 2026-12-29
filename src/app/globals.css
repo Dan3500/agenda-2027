@@ -3,6 +3,9 @@
 /* Paleta de la app. En claro y en oscuro, según el ajuste del dispositivo. */
 :root {
   color-scheme: light dark;
+  /* Lo que ocupan la hora y la barra de inicio del móvil cuando la app va a pantalla completa. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --ground: #ffffff;
   --ink: #2a0d39;
   --soft: #6a5876;
@@ -38,6 +41,15 @@
       radial-gradient(75% 20% at 100% 102%, #7a2c0a, transparent),
       radial-gradient(95% 38% at 85% 98%, #7d0b48, transparent),
       linear-gradient(170deg, var(--sky), #1b2f7d 34%, #1c022b 78%);
+  }
+}
+
+/* Algunas versiones de iOS dicen que arriba no hay nada, y la hora taparía el título. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) and (orientation: portrait) {
+    :root {
+      --safe-top: max(env(safe-area-inset-top, 0px), 2.75rem);
+    }
   }
 }
 

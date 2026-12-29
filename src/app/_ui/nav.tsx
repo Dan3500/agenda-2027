@@ -31,7 +31,7 @@ const TABS: { href: string; name: string; icon: ReactNode }[] = [
 export function Nav() {
   const path = usePathname();
   return (
-    <nav aria-label="Pantallas" className="fixed inset-x-3.5 bottom-3 mx-auto max-w-sm rounded-full bg-frost glass">
+    <nav aria-label="Pantallas" className="fixed inset-x-3.5 bottom-[max(0.75rem,calc(var(--safe-bottom)-0.75rem))] mx-auto max-w-sm rounded-full bg-frost glass">
       <div className="grid grid-cols-2 gap-1 p-1.5">
         {TABS.map(({ href, name, icon }) => {
           const current = href === "/" ? path === "/" : path !== "/";

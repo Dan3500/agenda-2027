@@ -16,6 +16,7 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Reglas, tablas y datos iniciales de la agenda | Hecho |
 | Pantalla Hoy: entrenos, comida y minutos | Hecho |
 | Hoy: peso, gastos, ahorro y ETF | Hecho |
+| Instalable en la pantalla de inicio | Hecho |
 | Pantallas Semana y Año, y editar metas y hábitos en Ajustes | Pendiente |
 
 Se puede registrar desde el 1 de enero de 2027.
@@ -134,6 +135,12 @@ Están en `src/domain/`:
 - El ahorro se apunta una vez al mes, desde que cobras. El objetivo sube 200 € cada mes desde el saldo inicial, que se escribe en la app.
 - Del ETF se apunta lo aportado cada mes, y se suma lo del año.
 - Los gastos se apuntan uno a uno y se comparan con un máximo de 400 € al mes.
+
+## Instalarla en el iPhone
+
+En Safari: **Compartir → Añadir a pantalla de inicio**. Se abre a pantalla completa, sin las barras de Safari. La primera vez hay que entrar con la passkey, porque iOS guarda sus cookies aparte de las de Safari.
+
+El móvil saca el nombre y el icono de `src/app/manifest.ts` y de los `icon*` y `apple-icon` de `src/app/`. No funciona sin conexión.
 
 ## Qué pasa al abrir la web
 

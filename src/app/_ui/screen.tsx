@@ -21,7 +21,7 @@ type Props = {
 /** Pantalla de la zona privada: título y contenido en un recuadro de cristal. */
 export function Screen({ title, back, bare = false, children }: Props) {
   return (
-    <main className="relative min-h-lvh pb-28">
+    <main className="relative min-h-lvh pt-(--safe-top) pb-[calc(7rem+var(--safe-bottom))]">
       <Aurora />
       <header className="text-white">
         <div className="mx-auto max-w-md px-5 pt-4 pb-5">
