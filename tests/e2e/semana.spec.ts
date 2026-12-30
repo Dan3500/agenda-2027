@@ -60,3 +60,31 @@ test("enseña el peso del fin de semana y lo gastado", async ({ page }) => {
   await expect(figures).toContainText("PesoSin apuntar");
   await expect(figures).toContainText("Gastado esta semana0 €");
 });
+
+test("una semana acabada se revisa, y el proyecto elegido sale en la siguiente", async ({ page }) => {
+  await enrolledDevice(page);
+  await link(page, "Semana").click();
+  await expect(page.getByText("Del 11 al 17 de enero")).toBeVisible();
+  // Es viernes: la de esta semana aún no se puede revisar.
+  await expect(page.getByRole("heading", { name: "Revisión" })).toHaveCount(0);
+
+  await link(page, "Semana anterior").click();
+  await page.getByLabel("Qué fue bien").fill("Entrené tres días");
+  await page.getByLabel("Proyecto principal").fill("Portfolio");
+  // Sin conexión avisa y conserva lo escrito.
+  await page.route("**/*", (route) =>
+    route.request().method() === "POST" ? route.abort() : route.continue(),
+  );
+  await button(page, "Guardar").click();
+  await expect(page.getByText("No se ha guardado.")).toBeVisible();
+  await expect(page.getByLabel("Qué fue bien")).toHaveValue("Entrené tres días");
+  await page.unroute("**/*");
+  await button(page, "Guardar").click();
+  await expect(page.getByText("Revisión guardada")).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("Qué fue bien")).toHaveValue("Entrené tres días");
+  await link(page, "Semana siguiente").click();
+  await expect(page.getByText("Del 11 al 17 de enero")).toBeVisible();
+  await expect(page.getByText("Portfolio")).toBeVisible();
+});

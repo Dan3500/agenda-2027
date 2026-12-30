@@ -18,6 +18,10 @@ export const lastDayOf = (week: Day, today: Day): Day => {
   return today < sunday ? today : sunday;
 };
 
+/** Una semana se revisa desde su domingo, y después siempre. */
+export const canReview = (week: Day, today: Day): boolean =>
+  week >= FIRST_DAY && weekOf(week) === week && today >= addDays(week, 6);
+
 /**
  * Cuántos puntos cambia un área respecto a la semana anterior. Una semana a medias se
  * compara con la anterior hasta ese mismo día, para no salir perdiendo siempre.

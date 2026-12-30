@@ -25,7 +25,7 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Instalable en la pantalla de inicio | Hecho |
 | Calendario: mes y año | Hecho |
 | Semana: resumen y comparación con la anterior | Hecho |
-| Semana: revisión del domingo | Pendiente |
+| Semana: revisión del domingo | Hecho |
 | Editar metas y hábitos en Ajustes | Pendiente |
 
 Se puede registrar desde el lunes 28 de diciembre de 2026.
@@ -72,7 +72,7 @@ src/
   proxy.ts        Política de contenido de cada página
   domain/         Reglas de la agenda, sin web ni base de datos
   server/
-    agenda/       Metas, hábitos, registros y dinero
+    agenda/       Metas, hábitos, registros, dinero y revisiones
     auth/         Passkeys, sesiones y límite de intentos
     db/           Tablas y conexión
 drizzle/          Migraciones: los cambios de la base de datos, en SQL
@@ -142,6 +142,7 @@ Están en `src/domain/`:
 - Un objetivo vale desde un lunes. Cambiarlo no altera las semanas pasadas.
 - No hay rachas: fallar un día no resta.
 - Una semana a medias se compara con la anterior hasta ese mismo día, no entera.
+- Una semana se revisa desde su domingo, y después siempre. El proyecto principal que se elige es el de la semana siguiente.
 - La nutrición se valora cada día: perfecta, moderada, descuidada o pésima. La semana se cumple con 6 días perfectos y el otro, al menos, moderado.
 - Hay un peso por fin de semana, y se compara con el anterior.
 - El ahorro se apunta una vez al mes, desde que cobras. El objetivo sube 200 € cada mes desde el saldo inicial, que se escribe en la app.

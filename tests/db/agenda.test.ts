@@ -10,6 +10,7 @@ import {
   saveMetric,
   saveStartBalance,
 } from "@/server/agenda/money";
+import { loadReview, saveReview } from "@/server/agenda/reviews";
 import { createEnrollment } from "@/server/auth/enrollment";
 import type { Db } from "@/server/db/client";
 import { entries, expenses, goals, habits, habitTargets, metrics, users } from "@/server/db/schema";
@@ -252,5 +253,37 @@ describe("peso y dinero", () => {
     expect(await saveStartBalance(db, userId + 1, 1)).toBe(false);
     const others = (await db.select().from(goals)).filter((goal) => goal.metric !== "savings");
     expect(others.every((goal) => goal.startValue === null)).toBe(true);
+  });
+});
+
+describe("revisión semanal", () => {
+  const SUNDAY = "2027-01-17";
+  const review = { wentWell: "Entrené tres días", toAdjust: null, mainProject: "Portfolio" };
+
+  it("se guarda, se corrige y se borra al vaciarla", async () => {
+    const userId = await createUser();
+    expect(await saveReview(db, userId, "2027-01-11", review, SUNDAY)).toBe(true);
+    const changed = { ...review, wentWell: null, toAdjust: "Dormir más" };
+    expect(await saveReview(db, userId, "2027-01-11", changed, SUNDAY)).toBe(true);
+    expect(await loadReview(db, userId, "2027-01-11")).toEqual({ review: changed, focus: null });
+
+    const empty = { wentWell: null, toAdjust: null, mainProject: null };
+    expect(await saveReview(db, userId, "2027-01-11", empty, SUNDAY)).toBe(true);
+    expect((await loadReview(db, userId, "2027-01-11")).review).toBeNull();
+  });
+
+  it("el proyecto elegido es el de la semana siguiente, y solo el tuyo", async () => {
+    const userId = await createUser();
+    await db.insert(users).values({ name: "Otra", webauthnUserId: "otra", createdAt: new Date() });
+    const [other] = await db.select().from(users).where(eq(users.name, "Otra"));
+    await saveReview(db, userId, "2027-01-11", review, SUNDAY);
+    expect(await loadReview(db, userId, "2027-01-18")).toEqual({ review: null, focus: "Portfolio" });
+    expect(await loadReview(db, other!.id, "2027-01-11")).toEqual({ review: null, focus: null });
+  });
+
+  it("no se puede antes del domingo", async () => {
+    const userId = await createUser();
+    expect(await saveReview(db, userId, "2027-01-11", review, "2027-01-16")).toBe(false);
+    expect((await loadReview(db, userId, "2027-01-11")).review).toBeNull();
   });
 });
