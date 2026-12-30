@@ -57,89 +57,91 @@ export function Today({ today, week, initialDay, habits, entries: fromServer, fi
     <>
       <Aurora />
       <RingGradients />
-      <header className="text-white">
-        <div className="mx-auto flex max-w-md flex-col gap-4 px-3.5 pt-6">
-          <div className="flex items-baseline justify-between gap-3 px-1.5">
-            <h1 className="text-[34px] leading-tight font-extrabold tracking-tight">
-              {day === today ? "Hoy" : capitalize(weekdayName(day))}
-            </h1>
-            <p role="status" className="text-sm font-semibold">
-              {STATUS[status]}
-            </p>
+      <div className="animate-enter">
+        <header className="text-white">
+          <div className="mx-auto flex max-w-md flex-col gap-4 px-3.5 pt-6">
+            <div className="flex items-baseline justify-between gap-3 px-1.5">
+              <h1 className="text-[34px] leading-tight font-extrabold tracking-tight">
+                {day === today ? "Hoy" : capitalize(weekdayName(day))}
+              </h1>
+              <p role="status" className="text-sm font-semibold">
+                {STATUS[status]}
+              </p>
+            </div>
+            <div className="-my-2 flex items-center justify-between">
+              {week > FIRST_DAY ? (
+                <PendingLink href={`/?semana=${addDays(week, -7)}`} label="Semana anterior" className={arrow}>
+                  ‹
+                </PendingLink>
+              ) : (
+                <span className="size-11" />
+              )}
+              <p className="font-medium">{longDay(day)}</p>
+              {addDays(week, 7) <= today ? (
+                <PendingLink href={`/?semana=${addDays(week, 7)}`} label="Semana siguiente" className={arrow}>
+                  ›
+                </PendingLink>
+              ) : (
+                <span className="size-11" />
+              )}
+            </div>
+            <div className="grid grid-cols-7 gap-1">
+              {days.map((date, index) => {
+                const selected = date === day;
+                const logged = entries.some((entry) => entry.day === date && entry.value > 0);
+                return (
+                  <button
+                    key={date}
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={longDay(date)}
+                    disabled={!canLogOn(date, today)}
+                    onClick={() => setDay(date)}
+                    className={`flex min-h-16 flex-col items-center justify-center rounded-2xl focus-visible:outline-white disabled:opacity-70 ${selected ? "bg-white/90 text-[#4a1391]" : ""}`}
+                  >
+                    <span className="text-[13px] font-medium">{LETTERS[index]}</span>
+                    <span className="text-lg leading-tight font-bold">{Number(date.slice(8))}</span>
+                    <span
+                      className={`mt-0.5 size-1.5 rounded-full ${logged ? (selected ? "bg-[#d6006c]" : "bg-white") : ""}`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+            <WeekRings ratios={ratios} />
           </div>
-          <div className="-my-2 flex items-center justify-between">
-            {week > FIRST_DAY ? (
-              <PendingLink href={`/?semana=${addDays(week, -7)}`} label="Semana anterior" className={arrow}>
-                ‹
-              </PendingLink>
-            ) : (
-              <span className="size-11" />
-            )}
-            <p className="font-medium">{longDay(day)}</p>
-            {addDays(week, 7) <= today ? (
-              <PendingLink href={`/?semana=${addDays(week, 7)}`} label="Semana siguiente" className={arrow}>
-                ›
-              </PendingLink>
-            ) : (
-              <span className="size-11" />
-            )}
-          </div>
-          <div className="grid grid-cols-7 gap-1">
-            {days.map((date, index) => {
-              const selected = date === day;
-              const logged = entries.some((entry) => entry.day === date && entry.value > 0);
-              return (
-                <button
-                  key={date}
-                  type="button"
-                  aria-pressed={selected}
-                  aria-label={longDay(date)}
-                  disabled={!canLogOn(date, today)}
-                  onClick={() => setDay(date)}
-                  className={`flex min-h-16 flex-col items-center justify-center rounded-2xl focus-visible:outline-white disabled:opacity-70 ${selected ? "bg-white/90 text-[#4a1391]" : ""}`}
-                >
-                  <span className="text-[13px] font-medium">{LETTERS[index]}</span>
-                  <span className="text-lg leading-tight font-bold">{Number(date.slice(8))}</span>
-                  <span
-                    className={`mt-0.5 size-1.5 rounded-full ${logged ? (selected ? "bg-[#d6006c]" : "bg-white") : ""}`}
-                  />
-                </button>
-              );
-            })}
-          </div>
-          <WeekRings ratios={ratios} />
-        </div>
-      </header>
+        </header>
 
-      <div className="mx-auto flex max-w-md flex-col gap-3.5 px-3.5 pt-3.5">
-        {RING_AREAS.map((area) => (
-          <HabitPanel
-            key={area}
-            area={area}
-            habits={habits}
-            entries={entries}
+        <div className="mx-auto flex max-w-md flex-col gap-3.5 px-3.5 pt-3.5">
+          {RING_AREAS.map((area) => (
+            <HabitPanel
+              key={area}
+              area={area}
+              habits={habits}
+              entries={entries}
+              day={day}
+              disabled={!canLogOn(day, today)}
+              onChange={(habit, value) => save({ habitId: habit.id, day, value })}
+            >
+              {area === "fisico" && (
+                <WeightRow
+                  key={day}
+                  metrics={figures.metrics}
+                  day={day}
+                  disabled={!canLogOn(day, today)}
+                  onStatus={setStatus}
+                />
+              )}
+            </HabitPanel>
+          ))}
+          <MoneyPanel
+            key={day}
+            {...figures}
             day={day}
             disabled={!canLogOn(day, today)}
-            onChange={(habit, value) => save({ habitId: habit.id, day, value })}
-          >
-            {area === "fisico" && (
-              <WeightRow
-                key={day}
-                metrics={figures.metrics}
-                day={day}
-                disabled={!canLogOn(day, today)}
-                onStatus={setStatus}
-              />
-            )}
-          </HabitPanel>
-        ))}
-        <MoneyPanel
-          key={day}
-          {...figures}
-          day={day}
-          disabled={!canLogOn(day, today)}
-          onStatus={setStatus}
-        />
+            onStatus={setStatus}
+          />
+        </div>
       </div>
     </>
   );

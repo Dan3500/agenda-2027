@@ -14,7 +14,7 @@
   --fisico: #b80059;
   --aprendizaje: #2450c8;
   --proyectos: #7f0289;
-  --frost: rgb(255 255 255 / 0.82);
+  --frost: rgb(242 242 255 / 0.88);
   --sky: #2450c8;
   /* Días del año con una, dos o tres áreas. */
   --level-1: #ffc08a;
@@ -37,7 +37,7 @@
     --fisico: #ff6bb5;
     --aprendizaje: #8fb0ff;
     --proyectos: #cf8df5;
-    --frost: rgb(28 2 43 / 0.62);
+    --frost: rgb(18 0 62 / 0.62);
     --sky: #1a3a9c;
     --level-1: #5d2f9c;
     --level-2: #ff6bb5;
@@ -77,10 +77,10 @@
   --color-level-2: var(--level-2);
   --color-level-3: var(--level-3);
   /* Láminas de cristal: el color del área, translúcido. */
-  --background-image-panel-fisico: linear-gradient(135deg, rgb(214 0 108 / 0.88), rgb(163 20 143 / 0.72));
-  --background-image-panel-aprendizaje: linear-gradient(135deg, rgb(36 80 200 / 0.88), rgb(79 82 198 / 0.72));
-  --background-image-panel-proyectos: linear-gradient(135deg, rgb(91 53 184 / 0.88), rgb(138 43 176 / 0.72));
-  --background-image-panel-dinero: linear-gradient(135deg, rgb(176 74 8 / 0.92), rgb(194 47 79 / 0.78));
+  --background-image-panel-fisico: linear-gradient(135deg, rgb(214 0 108 / 0.88), rgb(168 18 152 / 0.8));
+  --background-image-panel-aprendizaje: linear-gradient(135deg, rgb(36 80 200 / 0.88), rgb(79 80 206 / 0.8));
+  --background-image-panel-proyectos: linear-gradient(135deg, rgb(91 53 184 / 0.88), rgb(140 40 184 / 0.8));
+  --background-image-panel-dinero: linear-gradient(135deg, rgb(176 74 8 / 0.92), rgb(198 44 78 / 0.84));
   --background-image-aurora: var(--aurora);
   --background-image-action: linear-gradient(100deg, #2450c8, #325fcf 55%, #7a3fc4 85%, #b0329f);
 }
@@ -99,13 +99,48 @@
   }
 }
 
-/* Cristal: desenfoca lo que hay detrás y marca un borde de luz arriba. */
+/*
+ * Cristal: un borde de luz arriba sobre un color translúcido. No desenfoca: detrás de los
+ * paneles solo hay un degradado, así que no se notaría, y en el iPhone cuesta al desplazarse.
+ */
 @utility glass {
   border: 1px solid rgb(255 255 255 / 0.26);
   box-shadow:
     inset 0 1px 0 rgb(255 255 255 / 0.42),
     0 12px 32px rgb(28 2 43 / 0.2);
+}
+
+/* Solo para lo que flota sobre el contenido, como la barra de abajo. */
+@utility glass-blur {
   backdrop-filter: blur(22px) saturate(160%);
+}
+
+/* Animaciones: cortas, solo con CSS y sin esperar a JavaScript. */
+@utility animate-enter {
+  animation: enter 0.2s ease-out;
+}
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+/* El anillo se llena al aparecer y, cuando cambia el dato, avanza desde donde estaba. */
+@utility animate-ring {
+  animation: ring 0.7s ease-out;
+  transition: stroke-dasharray 0.4s ease-out;
+}
+@keyframes ring {
+  from {
+    stroke-dasharray: 0 1000;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter,
+  .animate-ring {
+    animation: none;
+    transition: none;
+  }
 }
 
 /* Quien pide menos transparencia en su dispositivo ve los colores sólidos. */
@@ -115,9 +150,11 @@
   }
   .glass {
     background-color: #2450c8;
-    backdrop-filter: none;
   }
   .glass.bg-frost {
     background-color: var(--ground);
+  }
+  .glass-blur {
+    backdrop-filter: none;
   }
 }

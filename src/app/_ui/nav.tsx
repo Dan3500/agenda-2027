@@ -45,7 +45,7 @@ const TABS: { href: string; name: string; pages?: string[]; icon: ReactNode }[] 
 export function Nav() {
   const path = usePathname();
   return (
-    <nav aria-label="Pantallas" className="fixed inset-x-3.5 bottom-[max(0.75rem,calc(var(--safe-bottom)-0.75rem))] mx-auto max-w-sm rounded-full bg-frost glass">
+    <nav aria-label="Pantallas" className="fixed inset-x-3.5 bottom-[max(0.75rem,calc(var(--safe-bottom)-0.75rem))] mx-auto max-w-sm rounded-full bg-frost glass glass-blur">
       <div className="grid grid-cols-3 gap-1 p-1.5">
         {TABS.map(({ href, name, pages, icon }) => {
           const current = path === href || Boolean(pages?.includes(path));
@@ -54,6 +54,7 @@ export function Nav() {
               key={href}
               href={href}
               current={current}
+              preload={!current}
               className={`flex min-h-13 items-center justify-center rounded-full text-[13px] ${current ? "bg-aprendizaje/14 font-bold" : "font-medium text-soft"}`}
             >
               <svg
