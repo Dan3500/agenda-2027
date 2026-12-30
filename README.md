@@ -2,7 +2,13 @@
 
 App web personal, para una sola persona, con la que seguir metas y hábitos durante 2027. Está pensada para el móvil.
 
-**Web:** https://agenda.danielsoltero.com
+**Web:** https://agenda.danielsoltero.com (es privada: sin mi passkey solo se ve el login)
+
+| Hoy | Calendario | Año | Modo oscuro |
+|---|---|---|---|
+| ![Pantalla Hoy, con los anillos de la semana](docs/capturas/hoy.png) | ![Calendario del mes](docs/capturas/mes.png) | ![Mapa del año](docs/capturas/anio.png) | ![Pantalla Hoy en modo oscuro](docs/capturas/hoy-oscuro.png) |
+
+> Las metas, los importes y las capturas de este repo son de ejemplo. Los datos reales solo están en la base de datos.
 
 Este documento explica cómo está construida y cómo funciona. Las reglas del proyecto y las decisiones de producto están en [CLAUDE.md](CLAUDE.md).
 
@@ -172,7 +178,7 @@ No hay contraseñas. Una **passkey** es una pareja de claves: la privada se qued
 | Cuelan un script en una página | La política de contenido (CSP) hace que el navegador no lo ejecute |
 | Se olvida proteger una página nueva | Un test revisa todas y hace fallar la CI |
 | Una dependencia tiene un fallo conocido | La CI bloquea los avisos altos y críticos que afecten a producción |
-| Se filtra un secreto | Contraseñas y claves privadas están fuera del repo |
+| Se filtra un secreto o un dato personal | Contraseñas, claves privadas y datos reales están fuera del repo, que es público |
 
 Los errores internos se registran en el servidor y nunca se muestran al usuario.
 
@@ -239,7 +245,7 @@ La app queda en http://localhost:3000. Para entrar en ella, crea un enlace con `
 | `npm run build` y `npm run test:e2e` | Compila y prueba la app en un navegador |
 | `npm run db:generate` | Crea una migración a partir de `schema.ts` |
 | `npm run db:migrate` | Aplica las migraciones en local |
-| `npm run datos` | Carga las metas y los hábitos iniciales en local |
+| `npm run datos` | Carga las metas y los hábitos de ejemplo en local |
 
 Estos **actúan sobre la web real** y necesitan acceso SSH a Hostinger:
 
@@ -247,7 +253,7 @@ Estos **actúan sobre la web real** y necesitan acceso SSH a Hostinger:
 |---|---|
 | `npm run db:migrate:produccion` | Muestra lo pendiente, pide confirmación, hace un backup y migra |
 | `npm run enlace:produccion` | Crea un enlace para dar de alta una passkey |
-| `npm run datos:produccion` | Carga las metas y los hábitos iniciales, si aún no hay |
+| `npm run datos:produccion` | Carga las metas y los hábitos de ejemplo, si aún no hay |
 
 La primera vez que se ejecutan las pruebas en navegador hay que instalarlo con `npx playwright install --only-shell chromium`.
 
@@ -256,7 +262,7 @@ La primera vez que se ejecutan las pruebas en navegador hay que instalarlo con `
 1. Se trabaja en una rama y se abre un pull request.
 2. La CI revisa el estilo, los tipos, los tests, el build y las pruebas en navegador.
 3. Si hay una migración, se revisa el SQL y se aplica **antes** del merge.
-4. Daniel hace el merge a `main` y Hostinger publica la nueva versión.
+4. El autor hace el merge a `main` y Hostinger publica la nueva versión.
 
 Si el build falla en Hostinger, la versión anterior sigue funcionando.
 
