@@ -17,6 +17,11 @@ const TABS: { href: string; name: string; pages?: string[]; icon: ReactNode }[] 
     ),
   },
   {
+    href: "/semana",
+    name: "Semana",
+    icon: <path d="M5 20v-6M12 20V4M19 20V9" />,
+  },
+  {
     href: "/calendario",
     name: "Año",
     icon: (
@@ -46,7 +51,7 @@ export function Nav() {
   const path = usePathname();
   return (
     <nav aria-label="Pantallas" className="fixed inset-x-3.5 bottom-[max(0.75rem,calc(var(--safe-bottom)-0.75rem))] mx-auto max-w-sm rounded-full bg-frost glass glass-blur">
-      <div className="grid grid-cols-3 gap-1 p-1.5">
+      <div className="grid grid-cols-4 gap-1 p-1.5">
         {TABS.map(({ href, name, pages, icon }) => {
           const current = path === href || Boolean(pages?.includes(path));
           return (

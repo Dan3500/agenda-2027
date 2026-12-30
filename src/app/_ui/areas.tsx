@@ -9,6 +9,7 @@ export const AREAS: Record<
     name: string;
     text: string;
     stroke: string;
+    fill: string;
     track: string;
     glowTrack: string;
     ring: [string, string];
@@ -21,6 +22,7 @@ export const AREAS: Record<
     name: "Físico",
     text: "text-fisico",
     stroke: "stroke-fisico",
+    fill: "bg-fisico text-ground",
     track: "stroke-[#ff0080]/18",
     glowTrack: "stroke-[#ff6bb5]/30",
     ring: ["#ff0080", "#ff6bb5"],
@@ -32,6 +34,7 @@ export const AREAS: Record<
     name: "Aprendizaje",
     text: "text-aprendizaje",
     stroke: "stroke-aprendizaje",
+    fill: "bg-aprendizaje text-ground",
     track: "stroke-aprendizaje/18",
     glowTrack: "stroke-[#8fb0ff]/30",
     ring: ["#325fcf", "#7da2ff"],
@@ -43,6 +46,7 @@ export const AREAS: Record<
     name: "Proyectos",
     text: "text-proyectos",
     stroke: "stroke-proyectos",
+    fill: "bg-proyectos text-ground",
     track: "stroke-proyectos/18",
     glowTrack: "stroke-[#cf8df5]/30",
     ring: ["#8f12a3", "#cf7be6"],
