@@ -275,4 +275,4 @@ Si el build falla en Hostinger, la versión anterior sigue funcionando.
 | Una versión nueva falla | Volver a la anterior desde **Despliegues** en hPanel |
 | Has perdido un dispositivo | Cerrar su sesión en `/dispositivos` |
 | Has perdido las passkeys | Usar el código en `/recuperar`, o crear un enlace con `npm run enlace:produccion` |
-| Correo de que falta una copia | Mirar `~/agenda-backup/backup.log` en Hostinger |
+| Correo de que falta una copia | Mirar el archivo `~/.logs/cronjob_…` más reciente en Hostinger |
