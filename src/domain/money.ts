@@ -1,4 +1,4 @@
-import type { Month } from "./dates";
+import { monthOf, type Day, type Month } from "./dates";
 
 const cents = (euros: number) => Math.round(euros * 100);
 
@@ -11,12 +11,29 @@ export function expectedSavings(start: number, monthlyIncrease: number, month: M
   return (cents(start) + cents(monthlyIncrease) * monthsPassed) / 100;
 }
 
-/** Gastado en el mes. `left` es negativo si se ha pasado del máximo. */
+/**
+ * Gastado en el mes. `left` es negativo si se ha pasado del máximo, y `ratio` es la parte
+ * del máximo gastada, que entonces supera el 1.
+ */
 export function monthSpending(amounts: readonly number[], max: number) {
   // En céntimos: sumar decimales arrastra errores (0,1 + 0,2 no da 0,3).
   const spent = amounts.reduce((sum, amount) => sum + cents(amount), 0);
-  return { spent: spent / 100, left: (cents(max) - spent) / 100, over: spent > cents(max) };
+  const over = spent > cents(max);
+  const ratio = max > 0 ? spent / cents(max) : Number(over);
+  return { spent: spent / 100, left: (cents(max) - spent) / 100, over, ratio };
 }
+
+/** Los gastos del mes de ese día. */
+export const inMonthOf = <T extends { day: Day }>(expenses: readonly T[], day: Day): T[] =>
+  expenses.filter((expense) => monthOf(expense.day) === monthOf(day));
+
+/** La parte del máximo del mes ya gastada. Null si no hay máximo. */
+export const spendingRatio = (
+  expenses: readonly { day: Day; amount: number }[],
+  max: number | null,
+  day: Day,
+): number | null =>
+  max === null ? null : monthSpending(inMonthOf(expenses, day).map(({ amount }) => amount), max).ratio;
 
 /** Lo más que se puede apuntar de una vez: descarta un cero de más. */
 export const MAX_EUROS = 9_999_999;

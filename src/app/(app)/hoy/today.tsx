@@ -11,11 +11,12 @@ import {
   type Day,
 } from "@/domain/dates";
 import { areaRatio, type Habit, type HabitEntry } from "@/domain/progress";
+import { spendingRatio } from "@/domain/money";
 import type { Metric } from "@/domain/metrics";
 import type { Expense, MoneyGoals } from "@/server/agenda/money";
 import { PendingLink } from "../../_ui/pending-link";
 import { Aurora } from "../../_ui/screen";
-import { RING_AREAS, RingGradients, type RingArea } from "../../_ui/areas";
+import { RING_AREAS, RingGradients, type RingKind } from "../../_ui/areas";
 import { HabitPanel } from "./habit-panel";
 import { MoneyPanel } from "./money-panel";
 import { useEntries, type SaveStatus } from "./use-entries";
@@ -47,10 +48,12 @@ export function Today({ today, week, initialDay, habits, entries: fromServer, fi
   const [day, setDay] = useState(initialDay);
   const { entries, save, status, setStatus } = useEntries(fromServer);
 
-  const ratios = RING_AREAS.flatMap((area): [RingArea, number][] => {
+  const ratios = RING_AREAS.flatMap((area): [RingKind, number][] => {
     const ratio = areaRatio(area, habits, entries, week);
     return ratio === null ? [] : [[area, ratio]];
   });
+  const spending = spendingRatio(figures.expenses, figures.goals.maxSpending, day);
+  if (spending !== null) ratios.push(["gastos", spending]);
   const arrow = "flex size-11 items-center justify-center text-4xl leading-none focus-visible:outline-white";
 
   return (

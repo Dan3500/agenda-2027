@@ -108,6 +108,8 @@ Esto pasa al marcar un entreno en Hoy:
 4. **Servidor** (`server/agenda/entries.ts`): comprueba que el hábito es tuyo y que el día se puede registrar, y guarda.
 5. **Respuesta**: aparece «Guardado». Si falla, el botón vuelve a como estaba y se avisa.
 
+El anillo de gastos cuenta el mes, no la semana: se llena al acercarse al máximo.
+
 Los anillos se calculan con las reglas de `domain/`, las mismas en el navegador y en el servidor.
 
 ## Diseño del código

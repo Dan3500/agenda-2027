@@ -20,10 +20,13 @@ test("apunta gastos, avisa si te pasas y deja borrarlos", async ({ page }) => {
   await button(page, "Guardar").click();
   await expect(page.getByRole("heading", { name: "Gastos: 12,50 €" })).toBeVisible();
   await expect(page.getByText("Te quedan 387,50 € de 400 €")).toBeVisible();
+  const ring = page.getByRole("region", { name: "Resumen de la semana" });
+  await expect(ring).toContainText("Gastos3 %");
   await expectSaved(page);
 
   await fill(page, "Añadir gasto", "Importe en euros", "400");
   await expect(page.getByText("Te has pasado 12,50 € del máximo")).toBeVisible();
+  await expect(ring).toContainText("Gastos103 %");
 
   await page.reload();
   await page.getByText("Ver los 2 gastos").click();

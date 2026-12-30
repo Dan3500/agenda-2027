@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { monthName, monthOf, type Day } from "@/domain/dates";
 import { investedSoFar, valueOn, type Metric } from "@/domain/metrics";
-import { difference, expectedSavings, formatEuros, monthSpending } from "@/domain/money";
+import { difference, expectedSavings, formatEuros, inMonthOf, monthSpending } from "@/domain/money";
 import type { Expense, MoneyGoals } from "@/server/agenda/money";
 import { recordExpense, recordMetric, recordStartBalance, removeExpense } from "./actions";
 import { AmountRow, panelButton } from "./amount-form";
@@ -34,9 +34,9 @@ export function MoneyPanel(props: Props) {
 }
 
 function Spending({ expenses, goals, day, disabled, onStatus }: Props) {
-  const ofMonth = expenses.filter((expense) => monthOf(expense.day) === monthOf(day));
+  const ofMonth = inMonthOf(expenses, day);
   const max = goals.maxSpending;
-  const { spent, left, over } = monthSpending(ofMonth.map((expense) => expense.amount), max ?? 0);
+  const { spent, left, over, ratio } = monthSpending(ofMonth.map((expense) => expense.amount), max ?? 0);
   return (
     <div className="flex flex-col gap-3">
       <AmountRow
@@ -61,7 +61,7 @@ function Spending({ expenses, goals, day, disabled, onStatus }: Props) {
       {max !== null && (
         <svg aria-hidden="true" viewBox="0 0 100 8" preserveAspectRatio="none" className="h-2 w-full rounded-full bg-inset">
           <rect
-            width={max > 0 ? Math.min((spent / max) * 100, 100) : 0}
+            width={Math.min(ratio, 1) * 100}
             height="8"
             className={over ? "fill-[#ffc463]" : "fill-white"}
           />
