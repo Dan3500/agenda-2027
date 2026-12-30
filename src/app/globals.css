@@ -14,6 +14,7 @@
   --fisico: #b80059;
   --aprendizaje: #2450c8;
   --proyectos: #7f0289;
+  --dinero: #9a3f00;
   --frost: rgb(242 242 255 / 0.88);
   --sky: #2450c8;
   /* Días del año con una, dos o tres áreas. */
@@ -37,6 +38,7 @@
     --fisico: #ff6bb5;
     --aprendizaje: #8fb0ff;
     --proyectos: #cf8df5;
+    --dinero: #ffa45c;
     --frost: rgb(18 0 62 / 0.62);
     --sky: #1a3a9c;
     --level-1: #5d2f9c;
@@ -70,6 +72,7 @@
   --color-fisico: var(--fisico);
   --color-aprendizaje: var(--aprendizaje);
   --color-proyectos: var(--proyectos);
+  --color-dinero: var(--dinero);
   /* Botones y huecos dentro de un panel de color. */
   --color-inset: rgb(28 2 43 / 0.2);
   --color-frost: var(--frost);

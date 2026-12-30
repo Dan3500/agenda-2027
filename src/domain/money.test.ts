@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { difference, expectedSavings, formatAmount, formatEuros, monthSpending, parseAmount } from "./money";
+import { difference, expectedSavings, formatAmount, formatEuros, monthSpending, parseAmount, spendingRatio } from "./money";
 
 it.each([
   ["2027-01", 2200],
@@ -10,11 +10,23 @@ it.each([
 });
 
 it.each([
-  [[], { spent: 0, left: 400, over: false }],
-  [[100.1, 299.9], { spent: 400, left: 0, over: false }], // Justo en el máximo no se pasa.
-  [[0.1, 0.2, 399.71], { spent: 400.01, left: -0.01, over: true }],
+  [[], { spent: 0, left: 400, over: false, ratio: 0 }],
+  [[100.1, 299.9], { spent: 400, left: 0, over: false, ratio: 1 }], // Justo en el máximo no se pasa.
+  [[0.1, 0.2, 399.71], { spent: 400.01, left: -0.01, over: true, ratio: 40001 / 40000 }],
 ])("con un máximo de 400 € y gastos %j", (amounts, expected) => {
   expect(monthSpending(amounts, 400)).toEqual(expected);
+});
+
+it("la parte gastada solo cuenta los gastos de ese mes", () => {
+  const expenses = [
+    { day: "2027-01-31", amount: 100 },
+    { day: "2027-02-01", amount: 30 },
+  ];
+  expect(spendingRatio(expenses, 400, "2027-01-15")).toBe(0.25);
+  expect(spendingRatio(expenses, 20, "2027-02-02")).toBe(1.5);
+  expect(spendingRatio(expenses, null, "2027-01-15")).toBeNull();
+  expect(spendingRatio([], 0, "2027-01-15")).toBe(0);
+  expect(spendingRatio(expenses, 0, "2027-01-15")).toBe(1);
 });
 
 it.each([

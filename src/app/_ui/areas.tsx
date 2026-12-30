@@ -52,20 +52,40 @@ export const AREAS: Record<
   },
 };
 
+export type RingKind = RingArea | "gastos";
+
+/** Los anillos grandes: uno por área y el de los gastos del mes. */
+export const RINGS: Record<RingKind, { name: string; text: string; track: string; ring: [string, string] }> = {
+  ...AREAS,
+  gastos: {
+    name: "Gastos",
+    text: "text-dinero",
+    track: "stroke-[#f26a1b]/20",
+    ring: ["#e8590c", "#ff9d4d"],
+  },
+};
+
 export const RING_AREAS: RingArea[] = ["fisico", "aprendizaje", "proyectos"];
 
 /** Los degradados de los anillos: basta con ponerlos una vez en la página. */
 export function RingGradients() {
   return (
     <svg aria-hidden="true" className="absolute size-0">
-      {Object.entries(AREAS).flatMap(([area, { ring, glow }]) =>
-        Object.entries({ ring, glow }).map(([kind, [from, to]]) => (
-          <linearGradient key={`${kind}-${area}`} id={`${kind}-${area}`} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor={from} />
-            <stop offset="1" stopColor={to} />
-          </linearGradient>
-        )),
-      )}
+      {Object.entries(RINGS).map(([kind, { ring }]) => (
+        <Gradient key={kind} id={`ring-${kind}`} colors={ring} />
+      ))}
+      {Object.entries(AREAS).map(([area, { glow }]) => (
+        <Gradient key={area} id={`glow-${area}`} colors={glow} />
+      ))}
     </svg>
+  );
+}
+
+function Gradient({ id, colors: [from, to] }: { id: string; colors: [string, string] }) {
+  return (
+    <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stopColor={from} />
+      <stop offset="1" stopColor={to} />
+    </linearGradient>
   );
 }
