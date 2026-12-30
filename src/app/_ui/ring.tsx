@@ -26,6 +26,7 @@ export function RingArc({ size, width, ratio, track, gradient }: Props) {
           strokeDasharray={`${(Math.min(ratio, 1) * length).toFixed(1)} ${(length * 2).toFixed(1)}`}
           transform={`rotate(-90 ${center} ${center})`}
           stroke={`url(#${gradient})`}
+          className="animate-ring"
         />
       )}
     </>
