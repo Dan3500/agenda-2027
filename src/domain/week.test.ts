@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Habit, HabitEntry } from "./progress";
-import { areaChange, daysDone, lastDayOf, spentInWeek, weekRange } from "./week";
+import { areaChange, canReview, daysDone, lastDayOf, spentInWeek, weekRange } from "./week";
 
 const cardio: Habit = {
   id: 1,
@@ -21,6 +21,14 @@ it("escribe la semana, también si cambia el mes", () => {
 it("una semana acaba el domingo, u hoy si está a medias", () => {
   expect(lastDayOf(WEEK, "2027-01-15")).toBe("2027-01-15");
   expect(lastDayOf(WEEK, "2027-02-01")).toBe("2027-01-17");
+});
+
+it("se revisa desde el domingo, y las semanas pasadas siempre", () => {
+  expect(canReview(WEEK, "2027-01-16")).toBe(false);
+  expect(canReview(WEEK, "2027-01-17")).toBe(true);
+  expect(canReview(WEEK, "2027-03-01")).toBe(true);
+  expect(canReview("2026-12-21", "2027-03-01")).toBe(false);
+  expect(canReview("2027-01-12", "2027-03-01")).toBe(false); // No es lunes.
 });
 
 describe("cambio respecto a la semana anterior", () => {

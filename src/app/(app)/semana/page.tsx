@@ -2,9 +2,10 @@ import { addDays, dayInMadrid, FIRST_DAY, weekOf, weekToShow } from "@/domain/da
 import { describeWeightChange, valueOn, weightChange } from "@/domain/metrics";
 import { formatAmount, formatEuros, spendingRatio } from "@/domain/money";
 import { areaRatio } from "@/domain/progress";
-import { areaChange, lastDayOf, spentInWeek, weekRange } from "@/domain/week";
+import { areaChange, canReview, lastDayOf, spentInWeek, weekRange } from "@/domain/week";
 import { loadWeek } from "@/server/agenda/entries";
 import { loadFigures } from "@/server/agenda/money";
+import { loadReview } from "@/server/agenda/reviews";
 import { requirePageSession } from "@/server/auth/session-cookie";
 import { getDb } from "@/server/db/client";
 import { RING_AREAS, RingGradients } from "../../_ui/areas";
@@ -12,6 +13,7 @@ import { Screen } from "../../_ui/screen";
 import { WeekNav } from "../../_ui/week-nav";
 import { WeekRings, type RingValue } from "../../_ui/week-rings";
 import { AreaWeek } from "./area-week";
+import { ReviewForm } from "./review-form";
 
 type Props = { searchParams: Promise<{ semana?: string | string[] }> };
 
@@ -21,10 +23,11 @@ export default async function WeekPage({ searchParams }: Props) {
   const today = dayInMadrid(new Date());
   const week = weekToShow(typeof semana === "string" ? semana : undefined, today);
   const db = getDb();
-  const [current, previous, { metrics, expenses, goals }] = await Promise.all([
+  const [current, previous, { metrics, expenses, goals }, { review, focus }] = await Promise.all([
     loadWeek(db, userId, week),
     loadWeek(db, userId, addDays(week, -7)),
     loadFigures(db, userId, week),
+    loadReview(db, userId, week),
   ]);
 
   const lastDay = lastDayOf(week, today);
@@ -47,6 +50,12 @@ export default async function WeekPage({ searchParams }: Props) {
         <div className="-mt-4">
           <WeekNav path="/semana" week={week} today={today} text={weekRange(week)} />
         </div>
+        {focus && (
+          <p className="rounded-3xl bg-panel-proyectos px-4 py-3 text-white glass">
+            <span className="block text-sm">Proyecto principal</span>
+            <span className="text-lg font-bold break-words">{focus}</span>
+          </p>
+        )}
         <WeekRings values={rings} />
         <p className="px-2 text-sm text-white">
           {week > FIRST_DAY &&
@@ -68,6 +77,7 @@ export default async function WeekPage({ searchParams }: Props) {
             <Figure name="Gastado esta semana" value={formatEuros(spentInWeek(expenses, week))} />
           </dl>
         </section>
+        {canReview(week, today) && <ReviewForm key={week} week={week} review={review} />}
       </div>
     </Screen>
   );
