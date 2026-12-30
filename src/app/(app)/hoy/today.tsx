@@ -2,10 +2,8 @@
 
 import { useState } from "react";
 import {
-  addDays,
   canLogOn,
   daysOfWeek,
-  FIRST_DAY,
   longDay,
   weekdayName,
   type Day,
@@ -14,13 +12,13 @@ import { areaRatio, type Habit, type HabitEntry } from "@/domain/progress";
 import { spendingRatio } from "@/domain/money";
 import type { Metric } from "@/domain/metrics";
 import type { Expense, MoneyGoals } from "@/server/agenda/money";
-import { PendingLink } from "../../_ui/pending-link";
 import { Aurora } from "../../_ui/screen";
-import { RING_AREAS, RingGradients, type RingKind } from "../../_ui/areas";
+import { RING_AREAS, RingGradients } from "../../_ui/areas";
+import { WeekNav } from "../../_ui/week-nav";
+import { WeekRings, type RingValue } from "../../_ui/week-rings";
 import { HabitPanel } from "./habit-panel";
 import { MoneyPanel } from "./money-panel";
 import { useEntries, type SaveStatus } from "./use-entries";
-import { WeekRings } from "./week-rings";
 import { WeightRow } from "./weight-row";
 
 const LETTERS = ["L", "M", "X", "J", "V", "S", "D"];
@@ -48,13 +46,12 @@ export function Today({ today, week, initialDay, habits, entries: fromServer, fi
   const [day, setDay] = useState(initialDay);
   const { entries, save, status, setStatus } = useEntries(fromServer);
 
-  const ratios = RING_AREAS.flatMap((area): [RingKind, number][] => {
+  const rings = RING_AREAS.flatMap((area): RingValue[] => {
     const ratio = areaRatio(area, habits, entries, week);
-    return ratio === null ? [] : [[area, ratio]];
+    return ratio === null ? [] : [{ kind: area, ratio }];
   });
   const spending = spendingRatio(figures.expenses, figures.goals.maxSpending, day);
-  if (spending !== null) ratios.push(["gastos", spending]);
-  const arrow = "flex size-11 items-center justify-center text-4xl leading-none focus-visible:outline-white";
+  if (spending !== null) rings.push({ kind: "gastos", ratio: spending });
 
   return (
     <>
@@ -71,22 +68,8 @@ export function Today({ today, week, initialDay, habits, entries: fromServer, fi
                 {STATUS[status]}
               </p>
             </div>
-            <div className="-my-2 flex items-center justify-between">
-              {week > FIRST_DAY ? (
-                <PendingLink href={`/?semana=${addDays(week, -7)}`} label="Semana anterior" className={arrow}>
-                  ‹
-                </PendingLink>
-              ) : (
-                <span className="size-11" />
-              )}
-              <p className="font-medium">{longDay(day)}</p>
-              {addDays(week, 7) <= today ? (
-                <PendingLink href={`/?semana=${addDays(week, 7)}`} label="Semana siguiente" className={arrow}>
-                  ›
-                </PendingLink>
-              ) : (
-                <span className="size-11" />
-              )}
+            <div className="-my-2">
+              <WeekNav path="/" week={week} today={today} text={longDay(day)} />
             </div>
             <div className="grid grid-cols-7 gap-1">
               {days.map((date, index) => {
@@ -111,7 +94,7 @@ export function Today({ today, week, initialDay, habits, entries: fromServer, fi
                 );
               })}
             </div>
-            <WeekRings ratios={ratios} />
+            <WeekRings values={rings} />
           </div>
         </header>
 

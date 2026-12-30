@@ -24,7 +24,9 @@ Este documento explica cómo está construida y cómo funciona. Las reglas del p
 | Hoy: peso, gastos, ahorro y ETF | Hecho |
 | Instalable en la pantalla de inicio | Hecho |
 | Calendario: mes y año | Hecho |
-| Pantalla Semana, y editar metas y hábitos en Ajustes | Pendiente |
+| Semana: resumen y comparación con la anterior | Hecho |
+| Semana: revisión del domingo | Pendiente |
+| Editar metas y hábitos en Ajustes | Pendiente |
 
 Se puede registrar desde el lunes 28 de diciembre de 2026.
 
@@ -62,7 +64,7 @@ Las versiones exactas están en [package.json](package.json).
 src/
   app/            Páginas. Cada carpeta es una dirección de la web
     _ui/          Piezas visuales compartidas: anillos, colores de cada área y la letra (Figtree, licencia OFL)
-    (app)/        Zona privada: Hoy, calendario, Ajustes, dispositivos y código
+    (app)/        Zona privada: Hoy, Semana, calendario, Ajustes, dispositivos y código
     entrar/       Login
     alta/         Registrar una passkey con un enlace
     recuperar/    Registrar una passkey con el código de recuperación
@@ -139,6 +141,7 @@ Están en `src/domain/`:
 - El objetivo semanal puede ser de veces («4 días») o de cantidad («90 minutos»).
 - Un objetivo vale desde un lunes. Cambiarlo no altera las semanas pasadas.
 - No hay rachas: fallar un día no resta.
+- Una semana a medias se compara con la anterior hasta ese mismo día, no entera.
 - La nutrición se valora cada día: perfecta, moderada, descuidada o pésima. La semana se cumple con 6 días perfectos y el otro, al menos, moderado.
 - Hay un peso por fin de semana, y se compara con el anterior.
 - El ahorro se apunta una vez al mes, desde que cobras. El objetivo sube 200 € cada mes desde el saldo inicial, que se escribe en la app.

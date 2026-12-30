@@ -1,5 +1,5 @@
 import type { Day } from "@/domain/dates";
-import { periodOf, valueOn, weightChange, type Metric } from "@/domain/metrics";
+import { describeWeightChange, periodOf, valueOn, weightChange, type Metric } from "@/domain/metrics";
 import { formatAmount } from "@/domain/money";
 import { recordMetric } from "./actions";
 import { AmountRow } from "./amount-form";
@@ -16,7 +16,6 @@ type Props = {
 export function WeightRow({ metrics, day, disabled, onStatus }: Props) {
   if (periodOf("weight", day) === null) return null;
   const value = valueOn(metrics, "weight", day);
-  const change = weightChange(metrics, day);
   return (
     <AmountRow
       title={value === null ? "Peso" : `Peso: ${formatAmount(value)} kg`}
@@ -28,14 +27,9 @@ export function WeightRow({ metrics, day, disabled, onStatus }: Props) {
       onSave={(kilos) => recordMetric({ kind: "weight", day, value: kilos })}
       onStatus={onStatus}
     >
-      <p className="text-sm">{describe(value, change)}</p>
+      <p className="text-sm">
+        {value === null ? "Una vez por fin de semana" : describeWeightChange(weightChange(metrics, day))}
+      </p>
     </AmountRow>
   );
-}
-
-function describe(value: number | null, change: number | null): string {
-  if (value === null) return "Una vez por fin de semana";
-  if (change === null) return "Tu primer registro";
-  if (change === 0) return "Igual que el anterior";
-  return `${formatAmount(Math.abs(change))} kg ${change < 0 ? "menos" : "más"} que el anterior`;
 }

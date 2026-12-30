@@ -11,13 +11,16 @@ export function expectedSavings(start: number, monthlyIncrease: number, month: M
   return (cents(start) + cents(monthlyIncrease) * monthsPassed) / 100;
 }
 
+/** Suma en céntimos: con decimales, 0,1 + 0,2 no da 0,3. */
+export const total = (amounts: readonly number[]): number =>
+  amounts.reduce((sum, amount) => sum + cents(amount), 0) / 100;
+
 /**
  * Gastado en el mes. `left` es negativo si se ha pasado del máximo, y `ratio` es la parte
  * del máximo gastada, que entonces supera el 1.
  */
 export function monthSpending(amounts: readonly number[], max: number) {
-  // En céntimos: sumar decimales arrastra errores (0,1 + 0,2 no da 0,3).
-  const spent = amounts.reduce((sum, amount) => sum + cents(amount), 0);
+  const spent = cents(total(amounts));
   const over = spent > cents(max);
   const ratio = max > 0 ? spent / cents(max) : Number(over);
   return { spent: spent / 100, left: (cents(max) - spent) / 100, over, ratio };

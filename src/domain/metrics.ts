@@ -1,5 +1,5 @@
 import { monthOf, weekendOf, type Day } from "./dates";
-import { difference } from "./money";
+import { difference, formatAmount } from "./money";
 
 /** «invested» es lo aportado ese mes; «savings», todo lo ahorrado hasta entonces. */
 export type MetricKind = "weight" | "savings" | "invested";
@@ -25,6 +25,13 @@ export function weightChange(metrics: readonly Metric[], day: Day): number | nul
     .filter((metric) => metric.kind === "weight" && metric.period < weekend)
     .reduce<Metric | null>((last, metric) => (last && last.period > metric.period ? last : metric), null);
   return previous && difference(value, previous.value);
+}
+
+/** «0,5 kg menos que el anterior». Null es que no hay otro peso antes. */
+export function describeWeightChange(change: number | null): string {
+  if (change === null) return "Tu primer registro";
+  if (change === 0) return "Igual que el anterior";
+  return `${formatAmount(Math.abs(change))} kg ${change < 0 ? "menos" : "más"} que el anterior`;
 }
 
 /** Lo aportado en el año hasta ese mes, incluido. */
