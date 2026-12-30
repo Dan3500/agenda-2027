@@ -32,8 +32,8 @@ test("con el código se entra desde un dispositivo nuevo, una sola vez", async (
   await recover(replacement, code.toLowerCase().replaceAll("-", " "));
   await expectConnected(replacement);
   // Avisa de que ya no hay código, y la passkey nueva sirve para entrar.
-  await expect(replacement.getByText("Crea tu código de recuperación")).toBeVisible();
   await openSettings(replacement);
+  await expect(replacement.getByText("Crea tu código de recuperación")).toBeVisible();
   await replacement.getByRole("button", { name: "Cerrar sesión" }).click();
   await login(replacement);
   await expectConnected(replacement);

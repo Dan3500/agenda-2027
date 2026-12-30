@@ -4,7 +4,8 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { PendingLink } from "./pending-link";
 
-const TABS: { href: string; name: string; icon: ReactNode }[] = [
+/** `pages` son las otras páginas que dejan marcada esa pestaña. */
+const TABS: { href: string; name: string; pages?: string[]; icon: ReactNode }[] = [
   {
     href: "/",
     name: "Hoy",
@@ -16,8 +17,21 @@ const TABS: { href: string; name: string; icon: ReactNode }[] = [
     ),
   },
   {
+    href: "/calendario",
+    name: "Año",
+    icon: (
+      <>
+        <rect x="4" y="4" width="6" height="6" rx="1" />
+        <rect x="14" y="4" width="6" height="6" rx="1" />
+        <rect x="4" y="14" width="6" height="6" rx="1" />
+        <rect x="14" y="14" width="6" height="6" rx="1" />
+      </>
+    ),
+  },
+  {
     href: "/ajustes",
     name: "Ajustes",
+    pages: ["/dispositivos", "/codigo"],
     icon: (
       <>
         <path d="M4 8h9M19 8h1M4 16h2M12 16h8" />
@@ -32,9 +46,9 @@ export function Nav() {
   const path = usePathname();
   return (
     <nav aria-label="Pantallas" className="fixed inset-x-3.5 bottom-[max(0.75rem,calc(var(--safe-bottom)-0.75rem))] mx-auto max-w-sm rounded-full bg-frost glass">
-      <div className="grid grid-cols-2 gap-1 p-1.5">
-        {TABS.map(({ href, name, icon }) => {
-          const current = href === "/" ? path === "/" : path !== "/";
+      <div className="grid grid-cols-3 gap-1 p-1.5">
+        {TABS.map(({ href, name, pages, icon }) => {
+          const current = path === href || Boolean(pages?.includes(path));
           return (
             <PendingLink
               key={href}

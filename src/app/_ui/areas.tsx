@@ -8,6 +8,7 @@ export const AREAS: Record<
   {
     name: string;
     text: string;
+    stroke: string;
     track: string;
     glowTrack: string;
     ring: [string, string];
@@ -19,6 +20,7 @@ export const AREAS: Record<
   fisico: {
     name: "Físico",
     text: "text-fisico",
+    stroke: "stroke-fisico",
     track: "stroke-[#ff0080]/18",
     glowTrack: "stroke-[#ff6bb5]/30",
     ring: ["#ff0080", "#ff6bb5"],
@@ -29,6 +31,7 @@ export const AREAS: Record<
   aprendizaje: {
     name: "Aprendizaje",
     text: "text-aprendizaje",
+    stroke: "stroke-aprendizaje",
     track: "stroke-aprendizaje/18",
     glowTrack: "stroke-[#8fb0ff]/30",
     ring: ["#325fcf", "#7da2ff"],
@@ -39,6 +42,7 @@ export const AREAS: Record<
   proyectos: {
     name: "Proyectos",
     text: "text-proyectos",
+    stroke: "stroke-proyectos",
     track: "stroke-proyectos/18",
     glowTrack: "stroke-[#cf8df5]/30",
     ring: ["#8f12a3", "#cf7be6"],
@@ -47,6 +51,8 @@ export const AREAS: Record<
     marked: "bg-white/90 text-[#5b35b8]",
   },
 };
+
+export const RING_AREAS: RingArea[] = ["fisico", "aprendizaje", "proyectos"];
 
 /** Los degradados de los anillos: basta con ponerlos una vez en la página. */
 export function RingGradients() {

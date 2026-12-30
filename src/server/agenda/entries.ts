@@ -8,16 +8,17 @@ import { entries, goals, habits, habitTargets } from "../db/schema";
 /** Un día no tiene más minutos. También sirve de tope para otras unidades. */
 export const MAX_QUANTITY = 1440;
 
-/** Un hábito archivado se sigue viendo en las semanas en que estaba activo. */
+/** Un hábito archivado se sigue viendo en los periodos en que estaba activo. */
 const activeOn = (day: Day) => or(isNull(habits.archivedOn), gt(habits.archivedOn, day));
 
-/** Los hábitos de esa semana y lo registrado en ella. */
-export async function loadWeek(
+/** Los hábitos que había al empezar ese periodo y lo registrado en él, incluidos los dos días. */
+export async function loadPeriod(
   db: Db,
   userId: number,
-  week: Day,
+  from: Day,
+  to: Day,
 ): Promise<{ habits: Habit[]; entries: HabitEntry[] }> {
-  const mine = and(eq(goals.userId, userId), activeOn(week));
+  const mine = and(eq(goals.userId, userId), activeOn(from));
   const [habitRows, targetRows, entryRows] = await Promise.all([
     db
       .select({
@@ -47,7 +48,7 @@ export async function loadWeek(
       .from(entries)
       .innerJoin(habits, eq(habits.id, entries.habitId))
       .innerJoin(goals, eq(goals.id, habits.goalId))
-      .where(and(mine, between(entries.day, week, addDays(week, 6)))),
+      .where(and(mine, between(entries.day, from, to))),
   ]);
   return {
     habits: habitRows.map((habit) => ({
@@ -59,6 +60,9 @@ export async function loadWeek(
     entries: entryRows,
   };
 }
+
+export const loadWeek = (db: Db, userId: number, week: Day) =>
+  loadPeriod(db, userId, week, addDays(week, 6));
 
 const maxValue = { times: 1, rating: Object.keys(RATINGS).length, quantity: MAX_QUANTITY };
 

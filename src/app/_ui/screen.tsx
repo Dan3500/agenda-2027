@@ -15,11 +15,13 @@ type Props = {
   back?: string;
   /** Sin recuadro, cuando la pantalla trae los suyos. */
   bare?: boolean;
+  /** Lo que va a la derecha del título. */
+  aside?: ReactNode;
   children: ReactNode;
 };
 
 /** Pantalla de la zona privada: título y contenido en un recuadro de cristal. */
-export function Screen({ title, back, bare = false, children }: Props) {
+export function Screen({ title, back, bare = false, aside, children }: Props) {
   return (
     <main className="relative min-h-lvh pt-(--safe-top) pb-[calc(7rem+var(--safe-bottom))]">
       <Aurora />
@@ -33,7 +35,10 @@ export function Screen({ title, back, bare = false, children }: Props) {
               Volver
             </Link>
           )}
-          <h1 className="mt-2 text-[34px] leading-tight font-extrabold tracking-tight">{title}</h1>
+          <div className="mt-2 flex items-center justify-between gap-3">
+            <h1 className="text-[34px] leading-tight font-extrabold tracking-tight">{title}</h1>
+            {aside}
+          </div>
         </div>
       </header>
       <div className="mx-auto max-w-md px-3.5">
