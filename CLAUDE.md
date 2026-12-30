@@ -30,7 +30,10 @@ en 2027. PWA, móvil primero, en español.
 - Backup diario cifrado de la base de datos
 
 ## Git
-- Repositorio privado en GitHub
+- Repositorio público en GitHub: Dan3500/agenda-2027
+- Nada personal en código, tests, commits, PR ni capturas:
+  ni metas, importes, pesos o notas reales. Usar ejemplos
+- Los datos reales solo están en la base de datos
 - Nunca push directo a main: rama + pull request
 - GitHub Actions: lint, tipos, tests y build en cada PR
 - El merge a main lo hago yo
